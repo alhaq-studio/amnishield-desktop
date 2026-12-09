@@ -3,11 +3,13 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'config_syncer.dart';
+import 'extension_enforcer_service.dart';
 import 'license_service.dart';
 
 class GuardianHttpService {
   static HttpServer? _server;
   static bool _isRunning = false;
+  static List<String>? _cachedAdultDomains;
 
   static bool get isRunning => _isRunning;
 
@@ -82,11 +84,11 @@ class GuardianHttpService {
       final appBlockerEnabled = config['app_blocker_enabled'] ?? true;
       final webFilterEnabled = config['web_filter_enabled'] ?? true;
 
-      final isWebActive = webFilterEnabled;
+      final isWebActive = focusModeActive && webFilterEnabled;
       final isAppActive = focusModeActive && appBlockerEnabled;
 
       final customDomains = List<String>.from(config['blocked_domains'] ?? []);
-      final adultActive = config['adult_pack_active'] ?? false;
+      final adultActive = config['adult_pack_active'] ?? true;
       final socialActive = config['social_pack_active'] ?? false;
 
       final allDomains = <String>{};
@@ -104,14 +106,22 @@ class GuardianHttpService {
 
         if (adultActive) {
           try {
-            String data = await rootBundle.loadString('assets/blocklists/adult_domains.txt');
-            final lines = data.split('\n');
-            for (final line in lines) {
-              final trimmed = line.trim().toLowerCase();
-              if (trimmed.isNotEmpty && !trimmed.startsWith('#')) {
-                allDomains.add(trimmed);
+            if (_cachedAdultDomains == null) {
+              final byteData = await rootBundle.load('assets/blocklists/adult_domains.txt');
+              final data = utf8.decode(
+                byteData.buffer.asUint8List(byteData.offsetInBytes, byteData.lengthInBytes),
+                allowMalformed: true,
+              );
+              final parsed = <String>[];
+              for (final line in data.split('\n')) {
+                final trimmed = line.trim().toLowerCase();
+                if (trimmed.isNotEmpty && !trimmed.startsWith('#')) {
+                  parsed.add(trimmed);
+                }
               }
+              _cachedAdultDomains = parsed;
             }
+            allDomains.addAll(_cachedAdultDomains!);
           } catch (e) {
             debugPrint('[GuardianHttpService] Error loading adult pack asset: $e');
           }
@@ -119,9 +129,12 @@ class GuardianHttpService {
       }
 
       final isPrem = await LicenseService.isPremium();
+      final isEnforced = await ExtensionEnforcerService.isEnforced();
 
       final statusJson = {
         'status': 'online',
+        'service_mode': 'desktop_app',
+        'extension_enforced': isEnforced,
         'is_premium': isPrem,
         'web_filter_enabled': isWebActive,
         'focus_mode_active': focusModeActive,
@@ -169,6 +182,34 @@ class GuardianHttpService {
       } catch (e) {
         response.statusCode = HttpStatus.badRequest;
         response.write(jsonEncode({'error': e.toString()}));
+        await response.close();
+        return;
+      }
+    }
+
+    if ((request.uri.path == '/enforcement' || request.uri.path == '/enforcement/') && request.method == 'POST') {
+      try {
+        final content = await utf8.decoder.bind(request).join();
+        final body = jsonDecode(content);
+        if (body is! Map<String, dynamic> || body['enabled'] is! bool) {
+          response.statusCode = HttpStatus.badRequest;
+          response.headers.contentType = ContentType.json;
+          response.write(jsonEncode({'success': false, 'error': 'Missing boolean enabled field'}));
+          await response.close();
+          return;
+        }
+        final enabled = body['enabled'] as bool;
+        final ok = await ExtensionEnforcerService.setEnforcement(enabled);
+
+        response.statusCode = HttpStatus.ok;
+        response.headers.contentType = ContentType.json;
+        response.write(jsonEncode({'success': ok, 'extension_enforced': enabled}));
+        await response.close();
+        return;
+      } catch (e) {
+        response.statusCode = HttpStatus.badRequest;
+        response.headers.contentType = ContentType.json;
+        response.write(jsonEncode({'success': false, 'error': e.toString()}));
         await response.close();
         return;
       }

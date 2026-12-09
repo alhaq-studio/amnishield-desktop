@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart' show DateTimeRange;
+import 'package:material_ui/material_ui.dart' show DateTimeRange;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'app_discovery_service.dart';
 import 'process_blocker_service.dart';
@@ -29,7 +29,8 @@ class AppUsageLimit {
     return rem > 0 ? rem : 0;
   }
 
-  bool get isExceeded => limitMinutes > 0 && todayUsedSeconds >= (limitMinutes * 60);
+  bool get isExceeded =>
+      limitMinutes > 0 && todayUsedSeconds >= (limitMinutes * 60);
 
   double get progress {
     if (limitMinutes <= 0) return 0.0;
@@ -61,8 +62,10 @@ class AppUsageService {
   static Timer? _trackerTimer;
   static bool _isEnabled = true;
   static Map<String, int> _appLimits = {}; // exe -> limit in minutes
-  static Map<String, Map<String, int>> _appUsageHistory = {}; // yyyy-MM-dd -> {exe: seconds}
-  static Map<String, Map<String, int>> _webUsageHistory = {}; // yyyy-MM-dd -> {domain: seconds}
+  static Map<String, Map<String, int>> _appUsageHistory =
+      {}; // yyyy-MM-dd -> {exe: seconds}
+  static Map<String, Map<String, int>> _webUsageHistory =
+      {}; // yyyy-MM-dd -> {domain: seconds}
 
   static final ValueNotifier<int> usageUpdateNotifier = ValueNotifier<int>(0);
 
@@ -98,7 +101,8 @@ class AppUsageService {
     final result = <String, Map<String, int>>{};
     decoded.forEach((date, mapVal) {
       if (mapVal is Map<String, dynamic>) {
-        result[date] = mapVal.map((k, v) => MapEntry(k.toLowerCase(), (v as num).toInt()));
+        result[date] =
+            mapVal.map((k, v) => MapEntry(k.toLowerCase(), (v as num).toInt()));
       }
     });
     return result;
@@ -110,7 +114,8 @@ class AppUsageService {
 
       final limitsRaw = prefs.getString(_keyAppLimits) ?? '{}';
       final Map<String, dynamic> limitsMap = jsonDecode(limitsRaw);
-      _appLimits = limitsMap.map((key, value) => MapEntry(key.toLowerCase(), (value as num).toInt()));
+      _appLimits = limitsMap.map(
+          (key, value) => MapEntry(key.toLowerCase(), (value as num).toInt()));
 
       final appHistRaw = prefs.getString(_keyAppUsageHistory);
       if (appHistRaw != null && appHistRaw.isNotEmpty) {
@@ -132,16 +137,16 @@ class AppUsageService {
         final usageRaw = prefs.getString(_keyAppUsage) ?? '{}';
         final Map<String, dynamic> usageMap = jsonDecode(usageRaw);
         if (usageMap.isNotEmpty) {
-          _appUsageHistory[todayKey] =
-              usageMap.map((key, value) => MapEntry(key.toLowerCase(), (value as num).toInt()));
+          _appUsageHistory[todayKey] = usageMap.map((key, value) =>
+              MapEntry(key.toLowerCase(), (value as num).toInt()));
         }
       }
       if (!_webUsageHistory.containsKey(todayKey)) {
         final webRaw = prefs.getString(_keyWebUsage) ?? '{}';
         final Map<String, dynamic> webMap = jsonDecode(webRaw);
         if (webMap.isNotEmpty) {
-          _webUsageHistory[todayKey] =
-              webMap.map((key, value) => MapEntry(key.toLowerCase(), (value as num).toInt()));
+          _webUsageHistory[todayKey] = webMap.map((key, value) =>
+              MapEntry(key.toLowerCase(), (value as num).toInt()));
         }
       }
 
@@ -157,7 +162,8 @@ class AppUsageService {
   }
 
   static void _pruneOldHistory() {
-    final cutoff = _dayStart(DateTime.now()).subtract(const Duration(days: 365));
+    final cutoff =
+        _dayStart(DateTime.now()).subtract(const Duration(days: 365));
     bool keepDate(String dateStr) {
       final parsed = DateTime.tryParse(dateStr);
       if (parsed == null) return false;
@@ -175,8 +181,10 @@ class AppUsageService {
       await prefs.setString(_keyAppLimits, jsonEncode(_appLimits));
       await prefs.setString(_keyAppUsageHistory, jsonEncode(_appUsageHistory));
       await prefs.setString(_keyWebUsageHistory, jsonEncode(_webUsageHistory));
-      await prefs.setString(_keyAppUsage, jsonEncode(_appUsageHistory[todayKey] ?? const {}));
-      await prefs.setString(_keyWebUsage, jsonEncode(_webUsageHistory[todayKey] ?? const {}));
+      await prefs.setString(
+          _keyAppUsage, jsonEncode(_appUsageHistory[todayKey] ?? const {}));
+      await prefs.setString(
+          _keyWebUsage, jsonEncode(_webUsageHistory[todayKey] ?? const {}));
     } catch (e) {
       debugPrint('Error saving app usage data: $e');
     }
@@ -211,7 +219,8 @@ class AppUsageService {
 
     _trackerTimer?.cancel();
     // Track running apps every 5 seconds
-    _trackerTimer = Timer.periodic(const Duration(seconds: 5), (_) => _trackTick());
+    _trackerTimer =
+        Timer.periodic(const Duration(seconds: 5), (_) => _trackTick());
   }
 
   static Future<void> _trackTick() async {
@@ -226,7 +235,8 @@ class AppUsageService {
 
       for (final app in runningApps) {
         final exe = app.executable.toLowerCase();
-        if (SystemAppsFilter.isProtectedOrIgnored(exe, path: app.path, displayName: app.name)) {
+        if (SystemAppsFilter.isProtectedOrIgnored(exe,
+            path: app.path, displayName: app.name)) {
           continue;
         }
         final currentUsed = todayApps[exe] ?? 0;
@@ -251,7 +261,8 @@ class AppUsageService {
                 });
               }
             }
-            ProcessBlockerService.lastBlockedNotifier.value = '$exe (Daily Time Limit Reached)';
+            ProcessBlockerService.lastBlockedNotifier.value =
+                '$exe (Daily Time Limit Reached)';
           }
         }
       }
@@ -286,36 +297,44 @@ class AppUsageService {
   }
 
   /// Record website usage for today (or a specific date)
-  static Future<void> recordWebUsage(String domain, int seconds, {DateTime? date}) async {
+  static Future<void> recordWebUsage(String domain, int seconds,
+      {DateTime? date}) async {
     final clean = domain.trim().toLowerCase();
-    final map = date == null ? _todayWebMap() : _webUsageHistory.putIfAbsent(_dateKey(date), () => <String, int>{});
+    final map = date == null
+        ? _todayWebMap()
+        : _webUsageHistory.putIfAbsent(_dateKey(date), () => <String, int>{});
     map[clean] = (map[clean] ?? 0) + seconds;
     await _saveData();
     usageUpdateNotifier.value++;
   }
 
   /// Record app usage for a specific date (useful for tests & imports)
-  static Future<void> recordAppUsageForDate(String executable, int seconds, DateTime date) async {
+  static Future<void> recordAppUsageForDate(
+      String executable, int seconds, DateTime date) async {
     final exe = executable.trim().toLowerCase();
-    final map = _appUsageHistory.putIfAbsent(_dateKey(date), () => <String, int>{});
+    final map =
+        _appUsageHistory.putIfAbsent(_dateKey(date), () => <String, int>{});
     map[exe] = (map[exe] ?? 0) + seconds;
     await _saveData();
     usageUpdateNotifier.value++;
   }
 
   /// Returns the current list of user-ignored apps/utilities from storage.
-  static Future<List<String>> getIgnoredApps() => SystemAppsFilter.loadUserIgnored();
+  static Future<List<String>> getIgnoredApps() =>
+      SystemAppsFilter.loadUserIgnored();
 
   /// Adds an app/utility to the user-ignored list (`custom_whitelist`),
   /// optionally purging its previously recorded usage and time limits so it
   /// stops appearing in usage totals and charts immediately.
-  static Future<bool> ignoreApp(String rawApp, {bool purgeExisting = true}) async {
+  static Future<bool> ignoreApp(String rawApp,
+      {bool purgeExisting = true}) async {
     final formatted = SystemAppsFilter.formatForPlatform(rawApp);
     final normalized = SystemAppsFilter.normalizeName(formatted);
     if (normalized.isEmpty) return false;
 
     final prefs = await SharedPreferences.getInstance();
-    final existing = List<String>.from(prefs.getStringList('custom_whitelist') ?? []);
+    final existing =
+        List<String>.from(prefs.getStringList('custom_whitelist') ?? []);
     bool added = false;
     if (!existing.any((e) => SystemAppsFilter.normalizeName(e) == normalized)) {
       existing.add(formatted);
@@ -326,7 +345,8 @@ class AppUsageService {
     SystemAppsFilter.ignoredListNotifier.value++;
 
     // Ensure it is not left in blocked_apps if user marked it ignored
-    final blocked = List<String>.from(prefs.getStringList('blocked_apps') ?? []);
+    final blocked =
+        List<String>.from(prefs.getStringList('blocked_apps') ?? []);
     final beforeBlocked = blocked.length;
     blocked.removeWhere((b) => SystemAppsFilter.normalizeName(b) == normalized);
     if (blocked.length != beforeBlocked) {
@@ -334,9 +354,11 @@ class AppUsageService {
     }
 
     if (purgeExisting) {
-      _appLimits.removeWhere((k, _) => SystemAppsFilter.normalizeName(k) == normalized);
+      _appLimits.removeWhere(
+          (k, _) => SystemAppsFilter.normalizeName(k) == normalized);
       for (final dayMap in _appUsageHistory.values) {
-        dayMap.removeWhere((k, _) => SystemAppsFilter.normalizeName(k) == normalized);
+        dayMap.removeWhere(
+            (k, _) => SystemAppsFilter.normalizeName(k) == normalized);
       }
       await _saveData();
     }
@@ -351,8 +373,10 @@ class AppUsageService {
     if (normalized.isEmpty) return;
 
     final prefs = await SharedPreferences.getInstance();
-    final existing = List<String>.from(prefs.getStringList('custom_whitelist') ?? []);
-    existing.removeWhere((e) => SystemAppsFilter.normalizeName(e) == normalized);
+    final existing =
+        List<String>.from(prefs.getStringList('custom_whitelist') ?? []);
+    existing
+        .removeWhere((e) => SystemAppsFilter.normalizeName(e) == normalized);
     await prefs.setStringList('custom_whitelist', existing);
     SystemAppsFilter.setCachedUserIgnored(existing);
     SystemAppsFilter.ignoredListNotifier.value++;
@@ -364,9 +388,11 @@ class AppUsageService {
     final normalized = SystemAppsFilter.normalizeName(rawApp);
     if (normalized.isEmpty) return;
 
-    _appLimits.removeWhere((k, _) => SystemAppsFilter.normalizeName(k) == normalized);
+    _appLimits
+        .removeWhere((k, _) => SystemAppsFilter.normalizeName(k) == normalized);
     for (final dayMap in _appUsageHistory.values) {
-      dayMap.removeWhere((k, _) => SystemAppsFilter.normalizeName(k) == normalized);
+      dayMap.removeWhere(
+          (k, _) => SystemAppsFilter.normalizeName(k) == normalized);
     }
     await _saveData();
     usageUpdateNotifier.value++;
@@ -400,7 +426,9 @@ class AppUsageService {
         if (customRange == null) return (start: today, end: today);
         final start = _dayStart(customRange.start);
         final end = _dayStart(customRange.end);
-        return start.isAfter(end) ? (start: end, end: start) : (start: start, end: end);
+        return start.isAfter(end)
+            ? (start: end, end: start)
+            : (start: start, end: end);
     }
   }
 
@@ -433,9 +461,12 @@ class AppUsageService {
     DateTimeRange? customRange,
     DateTime? now,
   }) {
-    final range = resolveDateRange(timeframe, customRange: customRange, now: now);
-    final aggregated = _aggregateHistory(_appUsageHistory, range.start, range.end);
-    final todayApps = _appUsageHistory[_dateKey(now ?? DateTime.now())] ?? const <String, int>{};
+    final range =
+        resolveDateRange(timeframe, customRange: customRange, now: now);
+    final aggregated =
+        _aggregateHistory(_appUsageHistory, range.start, range.end);
+    final todayApps = _appUsageHistory[_dateKey(now ?? DateTime.now())] ??
+        const <String, int>{};
 
     final Set<String> allExes = {..._appLimits.keys, ...aggregated.keys};
     final List<AppUsageLimit> list = [];
@@ -462,8 +493,10 @@ class AppUsageService {
     DateTimeRange? customRange,
     DateTime? now,
   }) {
-    final range = resolveDateRange(timeframe, customRange: customRange, now: now);
-    final aggregated = _aggregateHistory(_webUsageHistory, range.start, range.end);
+    final range =
+        resolveDateRange(timeframe, customRange: customRange, now: now);
+    final aggregated =
+        _aggregateHistory(_webUsageHistory, range.start, range.end);
 
     final List<WebUsageStat> list = [];
     aggregated.forEach((domain, secs) {
@@ -488,7 +521,8 @@ class AppUsageService {
 
   /// Get top used app executable and used seconds (today)
   static MapEntry<String, int>? getTopApp() {
-    final todayApps = _appUsageHistory[_dateKey(DateTime.now())] ?? const <String, int>{};
+    final todayApps =
+        _appUsageHistory[_dateKey(DateTime.now())] ?? const <String, int>{};
     final filtered = todayApps.entries
         .where((e) => !SystemAppsFilter.isProtectedOrIgnored(e.key))
         .toList();
@@ -499,9 +533,11 @@ class AppUsageService {
 
   /// Get top visited website domain and used seconds (today)
   static MapEntry<String, int>? getTopWebsite() {
-    final todayWeb = _webUsageHistory[_dateKey(DateTime.now())] ?? const <String, int>{};
+    final todayWeb =
+        _webUsageHistory[_dateKey(DateTime.now())] ?? const <String, int>{};
     if (todayWeb.isEmpty) return null;
-    final sorted = todayWeb.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+    final sorted = todayWeb.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
     return sorted.first;
   }
 }

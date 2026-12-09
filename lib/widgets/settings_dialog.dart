@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../services/config_syncer.dart';
 import '../services/cloud_sync_service.dart';
 import '../services/extension_enforcer_service.dart';
@@ -65,7 +65,8 @@ class _SettingsDialogState extends State<SettingsDialog> {
         _syncRulesEnabled = config['sync_rules_enabled'] ?? true;
         _syncAppUsageEnabled = config['sync_app_usage_enabled'] ?? true;
         _syncWebUsageEnabled = config['sync_web_usage_enabled'] ?? true;
-        _smartRecommendationsEnabled = config['smart_recommendations_enabled'] ?? true;
+        _smartRecommendationsEnabled =
+            config['smart_recommendations_enabled'] ?? true;
       });
     }
   }
@@ -130,7 +131,9 @@ class _SettingsDialogState extends State<SettingsDialog> {
     if (mounted) {
       setState(() {
         _hasPasswordSet = newText.isNotEmpty;
-        _message = newText.isEmpty ? 'Passcode removed.' : 'Passcode updated successfully.';
+        _message = newText.isEmpty
+            ? 'Passcode removed.'
+            : 'Passcode updated successfully.';
         _messageColor = Colors.green;
         _oldPasswordController.clear();
         _newPasswordController.clear();
@@ -177,7 +180,10 @@ class _SettingsDialogState extends State<SettingsDialog> {
               // Passcode Security
               Text(
                 'Parental & Admin Passcode',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: theme.colorScheme.primary),
+                style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: theme.colorScheme.primary),
               ),
               const SizedBox(height: 6),
               const Text(
@@ -207,7 +213,9 @@ class _SettingsDialogState extends State<SettingsDialog> {
                         controller: _newPasswordController,
                         obscureText: true,
                         decoration: InputDecoration(
-                          labelText: !_hasPasswordSet ? 'New Passcode (Leave empty to disable)' : 'New Passcode',
+                          labelText: !_hasPasswordSet
+                              ? 'New Passcode (Leave empty to disable)'
+                              : 'New Passcode',
                           border: const OutlineInputBorder(),
                           isDense: true,
                         ),
@@ -220,7 +228,10 @@ class _SettingsDialogState extends State<SettingsDialog> {
                             Expanded(
                               child: Text(
                                 _message,
-                                style: TextStyle(color: _messageColor, fontSize: 12, fontWeight: FontWeight.bold),
+                                style: TextStyle(
+                                    color: _messageColor,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold),
                               ),
                             )
                           else
@@ -245,7 +256,10 @@ class _SettingsDialogState extends State<SettingsDialog> {
               // Block Overlay Toggle
               Text(
                 'Block Overlay & Motivational Popup',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: theme.colorScheme.primary),
+                style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: theme.colorScheme.primary),
               ),
               const SizedBox(height: 6),
               const Text(
@@ -255,8 +269,12 @@ class _SettingsDialogState extends State<SettingsDialog> {
               const SizedBox(height: 12),
               Card(
                 child: SwitchListTile(
-                  title: const Text('Show Block Overlay Window', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                  subtitle: Text(_showBlockOverlay ? 'Overlay active on distraction launches' : 'Silent process termination'),
+                  title: const Text('Show Block Overlay Window',
+                      style:
+                          TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                  subtitle: Text(_showBlockOverlay
+                      ? 'Overlay active on distraction launches'
+                      : 'Silent process termination'),
                   value: _showBlockOverlay,
                   activeThumbColor: theme.colorScheme.primary,
                   onChanged: (val) async {
@@ -273,7 +291,10 @@ class _SettingsDialogState extends State<SettingsDialog> {
               // Browser Extension Tamper Protection
               Text(
                 'Browser Extension Protection & Enforcement',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: theme.colorScheme.primary),
+                style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: theme.colorScheme.primary),
               ),
               const SizedBox(height: 6),
               const Text(
@@ -283,15 +304,30 @@ class _SettingsDialogState extends State<SettingsDialog> {
               const SizedBox(height: 12),
               Card(
                 child: SwitchListTile(
-                  title: const Text('Enforce Extension (Prevent Uninstall)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                  subtitle: Text(_extensionEnforced ? 'Locked via Windows Policy (Chrome & Edge)' : 'Standard browser extension mode'),
+                  title: const Text('Enforce Extension (Prevent Uninstall)',
+                      style:
+                          TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                  subtitle: Text(_extensionEnforced
+                      ? 'Locked via Windows Policy (Chrome & Edge)'
+                      : 'Standard browser extension mode'),
                   value: _extensionEnforced,
                   activeThumbColor: theme.colorScheme.primary,
                   onChanged: (val) async {
                     setState(() {
                       _extensionEnforced = val;
                     });
-                    await ExtensionEnforcerService.setEnforcement(val);
+                    final ok = await ExtensionEnforcerService.setEnforcement(val);
+                    if (!ok && context.mounted) {
+                      setState(() {
+                        _extensionEnforced = !val;
+                      });
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                              'Could not update browser policy. Ensure AmnShieldGuardian service is running or run as Administrator.'),
+                        ),
+                      );
+                    }
                   },
                 ),
               ),
@@ -301,7 +337,10 @@ class _SettingsDialogState extends State<SettingsDialog> {
               // Web Admin Console Pairing
               Text(
                 'Web Admin Console Pairing',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: theme.colorScheme.primary),
+                style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: theme.colorScheme.primary),
               ),
               const SizedBox(height: 6),
               const Text(
@@ -321,20 +360,27 @@ class _SettingsDialogState extends State<SettingsDialog> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              _isCloudPaired ? 'Connected to Web Console' : 'Not Connected',
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                              _isCloudPaired
+                                  ? 'Connected to Web Console'
+                                  : 'Not Connected',
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.bold, fontSize: 14),
                             ),
                           ),
                           if (_isCloudPaired)
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 4),
                               decoration: BoxDecoration(
                                 color: Colors.green.withValues(alpha: 0.2),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: const Text(
                                 'ONLINE & SYNCING',
-                                style: TextStyle(color: Colors.green, fontSize: 11, fontWeight: FontWeight.bold),
+                                style: TextStyle(
+                                    color: Colors.green,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold),
                               ),
                             ),
                         ],
@@ -369,7 +415,11 @@ class _SettingsDialogState extends State<SettingsDialog> {
                       ),
                       if (_pairingMessage.isNotEmpty) ...[
                         const SizedBox(height: 8),
-                        Text(_pairingMessage, style: TextStyle(color: _pairingMessageColor, fontSize: 12, fontWeight: FontWeight.bold)),
+                        Text(_pairingMessage,
+                            style: TextStyle(
+                                color: _pairingMessageColor,
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold)),
                       ],
                     ],
                   ),
@@ -381,7 +431,10 @@ class _SettingsDialogState extends State<SettingsDialog> {
               // Sync & Cloud Privacy Controls
               Text(
                 'Sync & Cloud Privacy',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: theme.colorScheme.primary),
+                style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: theme.colorScheme.primary),
               ),
               const SizedBox(height: 6),
               const Text(
@@ -393,46 +446,66 @@ class _SettingsDialogState extends State<SettingsDialog> {
                 child: Column(
                   children: [
                     SwitchListTile(
-                      title: const Text('Sync Rules & Blocklists', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                      subtitle: Text(_syncRulesEnabled ? 'Cloud sync active for domain & app rules' : 'Local rules only (cloud sync disabled)'),
+                      title: const Text('Sync Rules & Blocklists',
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold, fontSize: 14)),
+                      subtitle: Text(_syncRulesEnabled
+                          ? 'Cloud sync active for domain & app rules'
+                          : 'Local rules only (cloud sync disabled)'),
                       value: _syncRulesEnabled,
                       activeThumbColor: theme.colorScheme.primary,
                       onChanged: (val) async {
                         setState(() => _syncRulesEnabled = val);
-                        await ConfigSyncer.saveSyncSettings(syncRulesEnabled: val);
+                        await ConfigSyncer.saveSyncSettings(
+                            syncRulesEnabled: val);
                       },
                     ),
                     const Divider(height: 1),
                     SwitchListTile(
-                      title: const Text('Sync App Usage & Screentime', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                      subtitle: Text(_syncAppUsageEnabled ? 'App usage stats backing up to cloud' : 'App screentime stored locally only'),
+                      title: const Text('Sync App Usage & Screentime',
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold, fontSize: 14)),
+                      subtitle: Text(_syncAppUsageEnabled
+                          ? 'App usage stats backing up to cloud'
+                          : 'App screentime stored locally only'),
                       value: _syncAppUsageEnabled,
                       activeThumbColor: theme.colorScheme.primary,
                       onChanged: (val) async {
                         setState(() => _syncAppUsageEnabled = val);
-                        await ConfigSyncer.saveSyncSettings(syncAppUsageEnabled: val);
+                        await ConfigSyncer.saveSyncSettings(
+                            syncAppUsageEnabled: val);
                       },
                     ),
                     const Divider(height: 1),
                     SwitchListTile(
-                      title: const Text('Sync Website Usage Data', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                      subtitle: Text(_syncWebUsageEnabled ? 'Web metrics syncing for cross-platform analytics' : 'Web usage stats stored locally only'),
+                      title: const Text('Sync Website Usage Data',
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold, fontSize: 14)),
+                      subtitle: Text(_syncWebUsageEnabled
+                          ? 'Web metrics syncing for cross-platform analytics'
+                          : 'Web usage stats stored locally only'),
                       value: _syncWebUsageEnabled,
                       activeThumbColor: theme.colorScheme.primary,
                       onChanged: (val) async {
                         setState(() => _syncWebUsageEnabled = val);
-                        await ConfigSyncer.saveSyncSettings(syncWebUsageEnabled: val);
+                        await ConfigSyncer.saveSyncSettings(
+                            syncWebUsageEnabled: val);
                       },
                     ),
                     const Divider(height: 1),
                     SwitchListTile(
-                      title: const Text('Smart AI Recommendations', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                      subtitle: Text(_smartRecommendationsEnabled ? 'AI recommendations active' : 'AI analytics & recommendations disabled'),
+                      title: const Text('Smart AI Recommendations',
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold, fontSize: 14)),
+                      subtitle: Text(_smartRecommendationsEnabled
+                          ? 'AI recommendations active'
+                          : 'AI analytics & recommendations disabled'),
                       value: _smartRecommendationsEnabled,
                       activeThumbColor: theme.colorScheme.primary,
                       onChanged: (val) async {
                         setState(() => _smartRecommendationsEnabled = val);
-                        await ConfigSyncer.saveSyncSettings(smartRecommendationsEnabled: val);
+                        await ConfigSyncer.saveSyncSettings(
+                            smartRecommendationsEnabled: val);
                       },
                     ),
                   ],
@@ -444,7 +517,10 @@ class _SettingsDialogState extends State<SettingsDialog> {
               // Color Theme Accent Selection
               Text(
                 'App Theme Accent',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: theme.colorScheme.primary),
+                style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: theme.colorScheme.primary),
               ),
               const SizedBox(height: 6),
               const Text(
@@ -458,11 +534,16 @@ class _SettingsDialogState extends State<SettingsDialog> {
                   return Wrap(
                     spacing: 10,
                     children: [
-                      _buildThemeChip('emerald', 'Emerald Green', const Color(0xFF1B5E20), currentTheme),
-                      _buildThemeChip('sapphire', 'Sapphire Blue', const Color(0xFF0D47A1), currentTheme),
-                      _buildThemeChip('ruby', 'Ruby Crimson', const Color(0xFFB71C1C), currentTheme),
-                      _buildThemeChip('amethyst', 'Amethyst Purple', const Color(0xFF4A148C), currentTheme),
-                      _buildThemeChip('midnight', 'Midnight Dark', const Color(0xFF263238), currentTheme),
+                      _buildThemeChip('emerald', 'Emerald Green',
+                          const Color(0xFF1B5E20), currentTheme),
+                      _buildThemeChip('sapphire', 'Sapphire Blue',
+                          const Color(0xFF0D47A1), currentTheme),
+                      _buildThemeChip('ruby', 'Ruby Crimson',
+                          const Color(0xFFB71C1C), currentTheme),
+                      _buildThemeChip('amethyst', 'Amethyst Purple',
+                          const Color(0xFF4A148C), currentTheme),
+                      _buildThemeChip('midnight', 'Midnight Dark',
+                          const Color(0xFF263238), currentTheme),
                     ],
                   );
                 },
@@ -473,7 +554,10 @@ class _SettingsDialogState extends State<SettingsDialog> {
               // Supporter & Payment Card
               Text(
                 'Al-Haq Initiative Support & License',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: theme.colorScheme.primary),
+                style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: theme.colorScheme.primary),
               ),
               const SizedBox(height: 6),
               const Text(
@@ -485,7 +569,8 @@ class _SettingsDialogState extends State<SettingsDialog> {
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
-                  side: BorderSide(color: theme.colorScheme.primary.withValues(alpha: 0.3)),
+                  side: BorderSide(
+                      color: theme.colorScheme.primary.withValues(alpha: 0.3)),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -494,10 +579,14 @@ class _SettingsDialogState extends State<SettingsDialog> {
                     children: [
                       ElevatedButton.icon(
                         onPressed: () async {
-                          final launched = await PaymentManager.openStripeCheckout(plan: 'annual');
+                          final launched =
+                              await PaymentManager.openStripeCheckout(
+                                  plan: 'annual');
                           if (!launched && context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Could not launch Stripe Checkout.')),
+                              const SnackBar(
+                                  content: Text(
+                                      'Could not launch Stripe Checkout.')),
                             );
                           }
                         },
@@ -528,7 +617,8 @@ class _SettingsDialogState extends State<SettingsDialog> {
     );
   }
 
-  Widget _buildThemeChip(String id, String label, Color color, String currentTheme) {
+  Widget _buildThemeChip(
+      String id, String label, Color color, String currentTheme) {
     final isSelected = currentTheme == id;
     return ChoiceChip(
       avatar: CircleAvatar(backgroundColor: color, radius: 8),

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -332,7 +332,7 @@ void main() {
     expect(find.text('Passcode updated successfully.'), findsOneWidget);
   });
 
-  testWidgets('AboutAmnShieldDialog displays AmniShield Guardian v0.1.0', (WidgetTester tester) async {
+  testWidgets('AboutAmnShieldDialog displays AmniShield Guardian v0.1.1', (WidgetTester tester) async {
     tester.view.physicalSize = const Size(900, 600);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -345,7 +345,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('AmniShield Guardian'), findsOneWidget);
-    expect(find.text('v0.1.0 - Desktop Edition'), findsOneWidget);
+    expect(find.text('v0.1.1 - Desktop Edition'), findsOneWidget);
   });
 
   test('GuardianHttpService serves /status JSON and enforces CORS Origin allowlist', () async {

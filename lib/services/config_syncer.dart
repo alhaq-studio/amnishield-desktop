@@ -9,7 +9,9 @@ import 'system_apps_filter.dart';
 
 class ConfigSyncer {
   static const String _windowsConfigPath = r'C:\ProgramData\AmnShield\config.json';
-  static const String _windowsConfigDir = r'C:\ProgramData\AmnShield';
+
+  @visibleForTesting
+  static String? windowsConfigPathOverride;
 
   static const String _keyBlockedApps = 'blocked_apps';
   static const String _keyBlockedDomains = 'blocked_domains';
@@ -52,7 +54,7 @@ class ConfigSyncer {
     if (adultPackActive != null) await prefs.setBool(_keyAdultPackActive, adultPackActive);
     if (socialPackActive != null) await prefs.setBool(_keySocialPackActive, socialPackActive);
 
-    bool isAdultActive = adultPackActive ?? prefs.getBool(_keyAdultPackActive) ?? false;
+    bool isAdultActive = adultPackActive ?? prefs.getBool(_keyAdultPackActive) ?? true;
     bool isSocialActive = socialPackActive ?? prefs.getBool(_keySocialPackActive) ?? false;
 
     // Save only user custom domains locally so UI stays clean and fast
@@ -102,15 +104,16 @@ class ConfigSyncer {
       }
     }
 
-    // Write to platform config path
+    // Write to platform config path atomically
     try {
       File? file;
       if (Platform.isWindows) {
-        final dir = Directory(_windowsConfigDir);
-        if (!await dir.exists()) {
-          await dir.create(recursive: true);
+        final targetPath = windowsConfigPathOverride ?? _windowsConfigPath;
+        final targetFile = File(targetPath);
+        if (!await targetFile.parent.exists()) {
+          await targetFile.parent.create(recursive: true);
         }
-        file = File(_windowsConfigPath);
+        file = targetFile;
       } else {
         final appDir = await getApplicationSupportDirectory();
         if (!await appDir.exists()) {
@@ -122,12 +125,21 @@ class ConfigSyncer {
       final configMap = {
         'banned_apps': formattedApps,
         'banned_domains': allBannedDomains.toList(),
+        'custom_domains': userDomains,
         'focus_mode_active': focus && (webFilterEnabled || appBlockerEnabled),
+        'adult_pack_active': isAdultActive,
+        'social_pack_active': isSocialActive,
+        'web_filter_enabled': webFilterEnabled,
       };
 
-      // Output as clean formatted JSON
+      // Output as clean formatted JSON using atomic temp-file swap so GuardianService never reads partial JSON
       final jsonString = const JsonEncoder.withIndent('  ').convert(configMap);
-      await file.writeAsString(jsonString);
+      final tmpFile = File('${file.path}.tmp');
+      await tmpFile.writeAsString(jsonString);
+      if (await file.exists()) {
+        await file.delete();
+      }
+      await tmpFile.rename(file.path);
     } catch (e) {
       debugPrint('Config sync file write failed: $e');
     }
@@ -207,7 +219,7 @@ class ConfigSyncer {
       'app_blocker_enabled': prefs.getBool(_keyAppBlockerEnabled) ?? true,
       'web_filter_enabled': prefs.getBool(_keyWebFilterEnabled) ?? true,
       'usage_tracker_enabled': prefs.getBool(_keyUsageTrackerEnabled) ?? true,
-      'adult_pack_active': prefs.getBool(_keyAdultPackActive) ?? false,
+      'adult_pack_active': prefs.getBool(_keyAdultPackActive) ?? true,
       'social_pack_active': prefs.getBool(_keySocialPackActive) ?? false,
       'sync_rules_enabled': prefs.getBool(_keySyncRulesEnabled) ?? true,
       'sync_app_usage_enabled': prefs.getBool(_keySyncAppUsageEnabled) ?? true,

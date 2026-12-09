@@ -1,6 +1,6 @@
 import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:app_links/app_links.dart';
 import 'services/config_syncer.dart';
@@ -14,7 +14,8 @@ import 'services/guardian_http_service.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  final isDesktop = !kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS);
+  final isDesktop =
+      !kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS);
 
   if (isDesktop) {
     await windowManager.ensureInitialized();
@@ -45,7 +46,8 @@ void main() async {
     );
 
     await windowManager.waitUntilReadyToShow(windowOptions, () async {
-      await windowManager.setTitleBarStyle(TitleBarStyle.hidden, windowButtonVisibility: false);
+      await windowManager.setTitleBarStyle(TitleBarStyle.hidden,
+          windowButtonVisibility: false);
       await windowManager.show();
       await windowManager.focus();
     });
@@ -92,14 +94,18 @@ class _AmnShieldAppState extends State<AmnShieldApp> {
   }
 
   void _processDeepLink(Uri uri) async {
-    if ((uri.scheme == 'amnshield' || uri.scheme == 'amnishield') && uri.host == 'activate') {
+    if ((uri.scheme == 'amnshield' || uri.scheme == 'amnishield') &&
+        uri.host == 'activate') {
       final key = uri.queryParameters['key'];
       if (key != null && key.isNotEmpty) {
         final success = await LicenseService.activateLicense(key);
         debugPrint('[DeepLink] One-click activation result: $success');
       }
-    } else if ((uri.scheme == 'amnshield' || uri.scheme == 'amnishield') && (uri.host == 'pair' || uri.path.contains('pair'))) {
-      final token = uri.queryParameters['token'] ?? uri.queryParameters['pin'] ?? uri.queryParameters['code'];
+    } else if ((uri.scheme == 'amnshield' || uri.scheme == 'amnishield') &&
+        (uri.host == 'pair' || uri.path.contains('pair'))) {
+      final token = uri.queryParameters['token'] ??
+          uri.queryParameters['pin'] ??
+          uri.queryParameters['code'];
       if (token != null && token.isNotEmpty) {
         final res = await CloudSyncService.claimPairingPin(token);
         debugPrint('[DeepLink] Pairing result: $res');

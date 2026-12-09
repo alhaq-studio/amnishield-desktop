@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../services/app_icon_service.dart';
 
 class AppIconWidget extends StatefulWidget {
@@ -34,8 +34,10 @@ class _AppIconWidgetState extends State<AppIconWidget> {
   @override
   void didUpdateWidget(covariant AppIconWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.executable != widget.executable || oldWidget.path != widget.path) {
-      _iconFuture = AppIconService.getIconBase64(widget.executable, widget.path);
+    if (oldWidget.executable != widget.executable ||
+        oldWidget.path != widget.path) {
+      _iconFuture =
+          AppIconService.getIconBase64(widget.executable, widget.path);
     }
   }
 
@@ -44,7 +46,9 @@ class _AppIconWidgetState extends State<AppIconWidget> {
     return FutureBuilder<String?>(
       future: _iconFuture,
       builder: (context, snapshot) {
-        if (snapshot.hasData && snapshot.data != null && snapshot.data!.isNotEmpty) {
+        if (snapshot.hasData &&
+            snapshot.data != null &&
+            snapshot.data!.isNotEmpty) {
           return SizedBox(
             width: widget.size,
             height: widget.size,
@@ -55,7 +59,8 @@ class _AppIconWidgetState extends State<AppIconWidget> {
                 width: widget.size,
                 height: widget.size,
                 fit: BoxFit.contain,
-                errorBuilder: (context, error, stackTrace) => _buildAvatar(context),
+                errorBuilder: (context, error, stackTrace) =>
+                    _buildAvatar(context),
               ),
             ),
           );
@@ -76,7 +81,9 @@ class _AppIconWidgetState extends State<AppIconWidget> {
             ? Colors.green.shade100
             : Theme.of(context).colorScheme.secondaryContainer,
         child: Text(
-          widget.displayName.isNotEmpty ? widget.displayName[0].toUpperCase() : '?',
+          widget.displayName.isNotEmpty
+              ? widget.displayName[0].toUpperCase()
+              : '?',
           style: TextStyle(
             fontSize: widget.size * 0.42,
             fontWeight: FontWeight.bold,

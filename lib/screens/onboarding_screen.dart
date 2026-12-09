@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../services/config_syncer.dart';
 import '../services/license_service.dart';
 
@@ -18,7 +18,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   // Targeting options
   bool _targetWeb = true;
-  bool _targetReels = true;
+  bool _targetReels = false;
   bool _targetFocus = false;
 
   // Account choice
@@ -68,7 +68,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           margin: const EdgeInsets.all(24),
           child: Card(
             elevation: 8,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
             child: Padding(
               padding: const EdgeInsets.all(32),
               child: Column(
@@ -89,7 +90,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           color: isActive
                               ? theme.colorScheme.primary
                               : isDone
-                                  ? theme.colorScheme.primary.withValues(alpha: 0.5)
+                                  ? theme.colorScheme.primary
+                                      .withValues(alpha: 0.5)
                                   : theme.colorScheme.outlineVariant,
                           borderRadius: BorderRadius.circular(4),
                         ),
@@ -120,7 +122,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       if (_currentStep < 3)
                         FilledButton(
                           onPressed: _nextStep,
-                          child: Text(_currentStep == 0 ? 'Get Started' : 'Continue'),
+                          child: Text(
+                              _currentStep == 0 ? 'Get Started' : 'Continue'),
                         )
                       else
                         FilledButton(
@@ -161,13 +164,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         const SizedBox(height: 16),
         Text(
           'Welcome to AmniShield',
-          style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
+          style: theme.textTheme.headlineMedium
+              ?.copyWith(fontWeight: FontWeight.bold),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 12),
         Text(
           'Your unified, privacy-first desktop guardian. Designed by Al-Haq Initiative to protect your eyes, focus, and digital well-being.',
-          style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          style: theme.textTheme.bodyLarge
+              ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 24),
@@ -176,21 +181,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           decoration: BoxDecoration(
             color: theme.colorScheme.primaryContainer.withValues(alpha: 0.3),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.2)),
+            border: Border.all(
+                color: theme.colorScheme.primary.withValues(alpha: 0.2)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Icon(Icons.verified_user_outlined, size: 18, color: theme.colorScheme.primary),
+                  Icon(Icons.verified_user_outlined,
+                      size: 18, color: theme.colorScheme.primary),
                   const SizedBox(width: 8),
-                  const Text('Key Principles:', style: TextStyle(fontWeight: FontWeight.bold)),
+                  const Text('Key Principles:',
+                      style: TextStyle(fontWeight: FontWeight.bold)),
                 ],
               ),
               const SizedBox(height: 8),
               const Text('- 100% Free & Open Source (No Forced Paywalls)'),
-              const Text('- Privacy-First: All filtering runs locally on your device'),
+              const Text(
+                  '- Privacy-First: All filtering runs locally on your device'),
               const Text('- Customizable Rules & Cross-Platform Sync'),
             ],
           ),
@@ -205,13 +214,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       children: [
         Text(
           'Choose How You Want to Use AmniShield',
-          style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+          style: theme.textTheme.headlineSmall
+              ?.copyWith(fontWeight: FontWeight.bold),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 8),
         Text(
           'You can sign in to sync rules across devices or use local offline mode.',
-          style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          style: theme.textTheme.bodyMedium
+              ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 24),
@@ -220,15 +231,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
             side: BorderSide(
-              color: _isLocalMode ? theme.colorScheme.primary : theme.colorScheme.outlineVariant,
+              color: _isLocalMode
+                  ? theme.colorScheme.primary
+                  : theme.colorScheme.outlineVariant,
               width: _isLocalMode ? 2 : 1,
             ),
           ),
           child: ListTile(
             contentPadding: const EdgeInsets.all(16),
-            leading: Icon(Icons.lock_outline, size: 32, color: theme.colorScheme.primary),
-            title: const Text('Use Local Mode (No Account Required)', style: TextStyle(fontWeight: FontWeight.bold)),
-            subtitle: const Text('Keep everything local on this PC. Zero cloud interaction required.'),
+            leading: Icon(Icons.lock_outline,
+                size: 32, color: theme.colorScheme.primary),
+            title: const Text('Use Local Mode (No Account Required)',
+                style: TextStyle(fontWeight: FontWeight.bold)),
+            subtitle: const Text(
+                'Keep everything local on this PC. Zero cloud interaction required.'),
             trailing: Radio<bool>(
               value: true,
               // ignore: deprecated_member_use
@@ -245,15 +261,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
             side: BorderSide(
-              color: !_isLocalMode ? theme.colorScheme.primary : theme.colorScheme.outlineVariant,
+              color: !_isLocalMode
+                  ? theme.colorScheme.primary
+                  : theme.colorScheme.outlineVariant,
               width: !_isLocalMode ? 2 : 1,
             ),
           ),
           child: ListTile(
             contentPadding: const EdgeInsets.all(16),
-            leading: Icon(Icons.cloud_sync_outlined, size: 32, color: theme.colorScheme.primary),
-            title: const Text('Sign In with AmniShield Account', style: TextStyle(fontWeight: FontWeight.bold)),
-            subtitle: const Text('Sync rules, blocklists, and settings across Android, Windows, and Browser Extensions.'),
+            leading: Icon(Icons.cloud_sync_outlined,
+                size: 32, color: theme.colorScheme.primary),
+            title: const Text('Sign In with AmniShield Account',
+                style: TextStyle(fontWeight: FontWeight.bold)),
+            subtitle: const Text(
+                'Sync rules, blocklists, and settings across Android, Windows, and Browser Extensions.'),
             trailing: Radio<bool>(
               value: false,
               // ignore: deprecated_member_use
@@ -274,13 +295,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       children: [
         Text(
           'Smart Protection Goals',
-          style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+          style: theme.textTheme.headlineSmall
+              ?.copyWith(fontWeight: FontWeight.bold),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 8),
         Text(
           'Select your primary protection priorities for Windows.',
-          style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          style: theme.textTheme.bodyMedium
+              ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 20),
@@ -288,28 +311,38 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           value: false,
           onChanged: null,
           secondary: const Icon(Icons.visibility_outlined, color: Colors.grey),
-          title: const Text('Gaze & Eye-Guarding (Coming Soon)', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey)),
-          subtitle: const Text('[Under Development] Real-time image & video blurring', style: TextStyle(color: Colors.grey)),
+          title: const Text('Gaze & Eye-Guarding (Coming Soon)',
+              style:
+                  TextStyle(fontWeight: FontWeight.bold, color: Colors.grey)),
+          subtitle: const Text(
+              '[Under Development] Real-time image & video blurring',
+              style: TextStyle(color: Colors.grey)),
         ),
         CheckboxListTile(
           value: _targetWeb,
           onChanged: (val) => setState(() => _targetWeb = val!),
           secondary: Icon(Icons.public, color: theme.colorScheme.primary),
-          title: const Text('Web & Adult Content Filter', style: TextStyle(fontWeight: FontWeight.bold)),
-          subtitle: const Text('Block explicit websites & harmful domain searches'),
+          title: const Text('Web & Adult Content Filter',
+              style: TextStyle(fontWeight: FontWeight.bold)),
+          subtitle:
+              const Text('Block explicit websites & harmful domain searches'),
         ),
         CheckboxListTile(
           value: _targetReels,
           onChanged: (val) => setState(() => _targetReels = val!),
-          secondary: Icon(Icons.video_library_outlined, color: theme.colorScheme.primary),
-          title: const Text('Reels & Short Video Blocker', style: TextStyle(fontWeight: FontWeight.bold)),
+          secondary: Icon(Icons.video_library_outlined,
+              color: theme.colorScheme.primary),
+          title: const Text('Reels & Short Video Blocker',
+              style: TextStyle(fontWeight: FontWeight.bold)),
           subtitle: const Text('Block addictive social video feeds'),
         ),
         CheckboxListTile(
           value: _targetFocus,
           onChanged: (val) => setState(() => _targetFocus = val!),
-          secondary: Icon(Icons.track_changes, color: theme.colorScheme.primary),
-          title: const Text('Focus & App Launch Blocker', style: TextStyle(fontWeight: FontWeight.bold)),
+          secondary:
+              Icon(Icons.track_changes, color: theme.colorScheme.primary),
+          title: const Text('Focus & App Launch Blocker',
+              style: TextStyle(fontWeight: FontWeight.bold)),
           subtitle: const Text('Enforce app usage rules & focus sessions'),
         ),
       ],
@@ -320,17 +353,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget _buildSupportStep(ThemeData theme) {
     return Column(
       children: [
-        Icon(Icons.workspace_premium, size: 40, color: theme.colorScheme.primary),
+        Icon(Icons.workspace_premium,
+            size: 40, color: theme.colorScheme.primary),
         const SizedBox(height: 12),
         Text(
           'AmniShield Pro & Supporter',
-          style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+          style: theme.textTheme.headlineSmall
+              ?.copyWith(fontWeight: FontWeight.bold),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 8),
         Text(
           'Core content blocking is 100% Free. Upgrade to Pro to unlock advanced security & cloud features across all your devices.',
-          style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          style: theme.textTheme.bodyMedium
+              ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 16),
@@ -346,16 +382,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             children: [
               Text(
                 'Included in AmniShield Pro:',
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold, color: theme.colorScheme.primary),
+                style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: theme.colorScheme.primary),
               ),
               const SizedBox(height: 8),
-              _buildProFeatureRow(Icons.sync, 'Cross-Platform Cloud Sync (Android, Windows, Web)', theme),
+              _buildProFeatureRow(Icons.sync,
+                  'Cross-Platform Cloud Sync (Android, Windows, Web)', theme),
               const SizedBox(height: 4),
-              _buildProFeatureRow(Icons.lock_outline, 'Anti-Uninstall & Extension Removal Protection', theme),
+              _buildProFeatureRow(Icons.lock_outline,
+                  'Anti-Uninstall & Extension Removal Protection', theme),
               const SizedBox(height: 4),
-              _buildProFeatureRow(Icons.key_outlined, 'Passcode & PIN Settings Protection', theme),
+              _buildProFeatureRow(Icons.key_outlined,
+                  'Passcode & PIN Settings Protection', theme),
               const SizedBox(height: 4),
-              _buildProFeatureRow(Icons.favorite_outline, 'Support Open-Source AI Filter Development', theme),
+              _buildProFeatureRow(Icons.favorite_outline,
+                  'Support Open-Source AI Filter Development', theme),
             ],
           ),
         ),
@@ -365,22 +407,30 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             Expanded(
               child: OutlinedButton(
                 onPressed: () async {
-                  final launched = await PaymentManager.openStripeCheckout(plan: 'monthly');
+                  final launched =
+                      await PaymentManager.openStripeCheckout(plan: 'monthly');
                   if (!launched && mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Could not launch Stripe Checkout browser.')),
+                      const SnackBar(
+                          content: Text(
+                              'Could not launch Stripe Checkout browser.')),
                     );
                   }
                 },
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
                 ),
                 child: const Column(
                   children: [
-                    Text('MONTHLY PASS', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                    Text('MONTHLY PASS',
+                        style: TextStyle(
+                            fontSize: 11, fontWeight: FontWeight.bold)),
                     SizedBox(height: 2),
-                    Text('\$4.99 / mo', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                    Text('\$4.99 / mo',
+                        style: TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.bold)),
                   ],
                 ),
               ),
@@ -389,10 +439,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             Expanded(
               child: ElevatedButton(
                 onPressed: () async {
-                  final launched = await PaymentManager.openStripeCheckout(plan: 'annual');
+                  final launched =
+                      await PaymentManager.openStripeCheckout(plan: 'annual');
                   if (!launched && mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Could not launch Stripe Checkout browser.')),
+                      const SnackBar(
+                          content: Text(
+                              'Could not launch Stripe Checkout browser.')),
                     );
                   }
                 },
@@ -400,13 +453,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   backgroundColor: theme.colorScheme.primary,
                   foregroundColor: theme.colorScheme.onPrimary,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
                 ),
                 child: const Column(
                   children: [
-                    Text('ANNUAL PASS (BEST VALUE)', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                    Text('ANNUAL PASS (BEST VALUE)',
+                        style: TextStyle(
+                            fontSize: 11, fontWeight: FontWeight.bold)),
                     SizedBox(height: 2),
-                    Text('\$39.99 / yr', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                    Text('\$39.99 / yr',
+                        style: TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.bold)),
                   ],
                 ),
               ),

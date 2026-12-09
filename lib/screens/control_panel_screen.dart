@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:window_manager/window_manager.dart';
 import '../services/config_syncer.dart';
 import '../services/process_blocker_service.dart';
@@ -21,9 +21,10 @@ class ControlPanelScreen extends StatefulWidget {
   State<ControlPanelScreen> createState() => _ControlPanelScreenState();
 }
 
-class _ControlPanelScreenState extends State<ControlPanelScreen> with TickerProviderStateMixin {
+class _ControlPanelScreenState extends State<ControlPanelScreen>
+    with TickerProviderStateMixin {
   late TabController _tabController;
-  
+
   // Master Engine Toggles
   bool _isBlockerActive = true;
   bool _isAppBlockerEnabled = true;
@@ -32,7 +33,7 @@ class _ControlPanelScreenState extends State<ControlPanelScreen> with TickerProv
 
   bool _adultBlockActive = false;
   bool _socialBlockActive = false;
-  
+
   List<String> _blockedApps = [];
   List<String> _blockedDomains = [];
   List<String> _customWhitelist = [];
@@ -45,7 +46,8 @@ class _ControlPanelScreenState extends State<ControlPanelScreen> with TickerProv
     super.initState();
     _tabController = TabController(length: 4, vsync: this);
     _loadConfiguration();
-    SystemAppsFilter.ignoredListNotifier.addListener(_syncIgnoredStateFromStorage);
+    SystemAppsFilter.ignoredListNotifier
+        .addListener(_syncIgnoredStateFromStorage);
 
     ProcessBlockerService.lastBlockedNotifier.addListener(() async {
       final blockedItem = ProcessBlockerService.lastBlockedNotifier.value;
@@ -71,7 +73,8 @@ class _ControlPanelScreenState extends State<ControlPanelScreen> with TickerProv
 
   @override
   void dispose() {
-    SystemAppsFilter.ignoredListNotifier.removeListener(_syncIgnoredStateFromStorage);
+    SystemAppsFilter.ignoredListNotifier
+        .removeListener(_syncIgnoredStateFromStorage);
     _tabController.dispose();
     _appInputController.dispose();
     _domainInputController.dispose();
@@ -109,7 +112,7 @@ class _ControlPanelScreenState extends State<ControlPanelScreen> with TickerProv
         _isUsageTrackerEnabled = config['usage_tracker_enabled'] ?? true;
 
         // Pack states are stored as dedicated booleans, not inferred from domain list
-        _adultBlockActive = config['adult_pack_active'] ?? false;
+        _adultBlockActive = config['adult_pack_active'] ?? true;
         _socialBlockActive = config['social_pack_active'] ?? false;
       });
 
@@ -127,19 +130,21 @@ class _ControlPanelScreenState extends State<ControlPanelScreen> with TickerProv
   }
 
   Future<void> _updateConfig() async {
-    // Save custom domains + pack states to SharedPreferences
+    // Persist engine toggles and custom whitelist BEFORE syncConfig so syncConfig reads current flags
+    await ConfigSyncer.saveCustomWhitelist(_customWhitelist);
+    await ConfigSyncer.saveEngineToggles(
+      appBlockerEnabled: _isAppBlockerEnabled,
+      webFilterEnabled: _isWebFilterEnabled,
+      usageTrackerEnabled: _isUsageTrackerEnabled,
+    );
+
+    // Save custom domains + pack states to SharedPreferences and atomic config.json
     await ConfigSyncer.syncConfig(
       blockedApps: _blockedApps,
       customDomains: _blockedDomains,
       focusModeActive: _isBlockerActive,
       adultPackActive: _adultBlockActive,
       socialPackActive: _socialBlockActive,
-    );
-    await ConfigSyncer.saveCustomWhitelist(_customWhitelist);
-    await ConfigSyncer.saveEngineToggles(
-      appBlockerEnabled: _isAppBlockerEnabled,
-      webFilterEnabled: _isWebFilterEnabled,
-      usageTrackerEnabled: _isUsageTrackerEnabled,
     );
 
     ProcessBlockerService.updateRules(
@@ -164,7 +169,8 @@ class _ControlPanelScreenState extends State<ControlPanelScreen> with TickerProv
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Protected system component or utility cannot be blocked: $app'),
+            content: Text(
+                'Protected system component or utility cannot be blocked: $app'),
             backgroundColor: Colors.orange.shade800,
           ),
         );
@@ -175,7 +181,8 @@ class _ControlPanelScreenState extends State<ControlPanelScreen> with TickerProv
     if (!_blockedApps.any((b) => SystemAppsFilter.normalizeName(b) == norm)) {
       setState(() {
         _blockedApps.add(app);
-        _customWhitelist.removeWhere((w) => SystemAppsFilter.normalizeName(w) == norm);
+        _customWhitelist
+            .removeWhere((w) => SystemAppsFilter.normalizeName(w) == norm);
         _appInputController.clear();
       });
       _updateConfig();
@@ -197,10 +204,12 @@ class _ControlPanelScreenState extends State<ControlPanelScreen> with TickerProv
     final norm = SystemAppsFilter.normalizeName(app);
     if (norm.isEmpty) return;
 
-    if (!_customWhitelist.any((w) => SystemAppsFilter.normalizeName(w) == norm)) {
+    if (!_customWhitelist
+        .any((w) => SystemAppsFilter.normalizeName(w) == norm)) {
       setState(() {
         _customWhitelist.add(app);
-        _blockedApps.removeWhere((b) => SystemAppsFilter.normalizeName(b) == norm);
+        _blockedApps
+            .removeWhere((b) => SystemAppsFilter.normalizeName(b) == norm);
         _appInputController.clear();
       });
       AppUsageService.purgeAppUsage(app);
@@ -232,7 +241,9 @@ class _ControlPanelScreenState extends State<ControlPanelScreen> with TickerProv
       _domainInputController.clear();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('"$domain" is already in the blacklist.'), duration: const Duration(seconds: 2)),
+          SnackBar(
+              content: Text('"$domain" is already in the blacklist.'),
+              duration: const Duration(seconds: 2)),
         );
       }
       return;
@@ -243,7 +254,8 @@ class _ControlPanelScreenState extends State<ControlPanelScreen> with TickerProv
       _domainInputController.clear();
     });
     _updateConfig();
-    debugPrint('[AmnShield] Domain added: $domain. Total blocked domains: ${_blockedDomains.length}');
+    debugPrint(
+        '[AmnShield] Domain added: $domain. Total blocked domains: ${_blockedDomains.length}');
   }
 
   void _removeCustomDomain(String domain) {
@@ -271,7 +283,7 @@ class _ControlPanelScreenState extends State<ControlPanelScreen> with TickerProv
       adultPackActive: _adultBlockActive,
       socialPackActive: _socialBlockActive,
     );
-    _updateConfig();
+    await _updateConfig();
   }
 
   Future<void> _toggleSocialPack(bool active) async {
@@ -283,7 +295,7 @@ class _ControlPanelScreenState extends State<ControlPanelScreen> with TickerProv
       adultPackActive: _adultBlockActive,
       socialPackActive: _socialBlockActive,
     );
-    _updateConfig();
+    await _updateConfig();
   }
 
   PreferredSizeWidget _buildAppBar(BuildContext context) {
@@ -303,7 +315,8 @@ class _ControlPanelScreenState extends State<ControlPanelScreen> with TickerProv
           child: AppBar(
             leading: Builder(
               builder: (context) => IconButton(
-                icon: Icon(Icons.menu, color: Theme.of(context).colorScheme.onPrimary),
+                icon: Icon(Icons.menu,
+                    color: Theme.of(context).colorScheme.onPrimary),
                 tooltip: 'Navigation Menu',
                 onPressed: () => Scaffold.of(context).openDrawer(),
               ),
@@ -336,15 +349,22 @@ class _ControlPanelScreenState extends State<ControlPanelScreen> with TickerProv
                 const SizedBox(width: 10),
                 Chip(
                   avatar: Icon(
-                    _isBlockerActive ? Icons.check_circle : Icons.pause_circle_filled,
+                    _isBlockerActive
+                        ? Icons.check_circle
+                        : Icons.pause_circle_filled,
                     color: Colors.white,
                     size: 14,
                   ),
                   label: Text(
                     _isBlockerActive ? 'SHIELD ACTIVE' : 'INACTIVE',
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 10, color: Colors.white),
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 10,
+                        color: Colors.white),
                   ),
-                  backgroundColor: _isBlockerActive ? const Color(0xFF2E7D32) : const Color(0xFFC62828),
+                  backgroundColor: _isBlockerActive
+                      ? const Color(0xFF2E7D32)
+                      : const Color(0xFFC62828),
                   side: BorderSide.none,
                   visualDensity: VisualDensity.compact,
                   padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -355,14 +375,17 @@ class _ControlPanelScreenState extends State<ControlPanelScreen> with TickerProv
                       ? 'Guardian Service & Browser Extension Synced (127.0.0.1:48192)'
                       : 'Guardian Engine Disconnected / Standby',
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: _isBlockerActive
                           ? const Color(0xFF1B5E20).withValues(alpha: 0.8)
                           : Colors.red.shade900.withValues(alpha: 0.8),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: _isBlockerActive ? Colors.greenAccent : Colors.redAccent,
+                        color: _isBlockerActive
+                            ? Colors.greenAccent
+                            : Colors.redAccent,
                         width: 1,
                       ),
                     ),
@@ -374,10 +397,14 @@ class _ControlPanelScreenState extends State<ControlPanelScreen> with TickerProv
                           height: 8,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: _isBlockerActive ? Colors.greenAccent : Colors.redAccent,
+                            color: _isBlockerActive
+                                ? Colors.greenAccent
+                                : Colors.redAccent,
                             boxShadow: [
                               BoxShadow(
-                                color: _isBlockerActive ? Colors.greenAccent : Colors.redAccent,
+                                color: _isBlockerActive
+                                    ? Colors.greenAccent
+                                    : Colors.redAccent,
                                 blurRadius: 4,
                                 spreadRadius: 1,
                               ),
@@ -409,7 +436,10 @@ class _ControlPanelScreenState extends State<ControlPanelScreen> with TickerProv
             bottom: TabBar(
               controller: _tabController,
               labelColor: Theme.of(context).colorScheme.onPrimary,
-              unselectedLabelColor: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.7),
+              unselectedLabelColor: Theme.of(context)
+                  .colorScheme
+                  .onPrimary
+                  .withValues(alpha: 0.7),
               indicatorColor: Theme.of(context).colorScheme.onPrimary,
               indicatorWeight: 3,
               tabs: const [
@@ -441,8 +471,11 @@ class _ControlPanelScreenState extends State<ControlPanelScreen> with TickerProv
               ),
               child: const Icon(Icons.shield, size: 36, color: Colors.white),
             ),
-            accountName: const Text('AmniShield Guardian', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-            accountEmail: Text(_isBlockerActive ? '● Shield Active' : '○ Shield Paused', style: const TextStyle(fontSize: 12)),
+            accountName: const Text('AmniShield Guardian',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            accountEmail: Text(
+                _isBlockerActive ? '● Shield Active' : '○ Shield Paused',
+                style: const TextStyle(fontSize: 12)),
           ),
           ListTile(
             leading: const Icon(Icons.dashboard_outlined),
@@ -501,7 +534,7 @@ class _ControlPanelScreenState extends State<ControlPanelScreen> with TickerProv
           const Padding(
             padding: EdgeInsets.all(16.0),
             child: Text(
-              'v0.1.0 - Desktop Edition',
+              'v0.1.1 - Desktop Edition',
               style: TextStyle(fontSize: 11, color: Colors.grey),
             ),
           ),

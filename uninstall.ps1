@@ -60,8 +60,12 @@ if (Test-Path $installDir) {
     Write-Host "Removed folder: $installDir" -ForegroundColor Green
 }
 
-# 4. Remove Extension Policy Entries, Incognito Blocking, and Guest Mode Blocking
+# 4. Remove AmniShield Extension Policy Entries, Incognito Blocking, and Guest Mode Blocking
 try {
+    Add-Type -AssemblyName System.Web.Extensions
+    $ser = New-Object System.Web.Script.Serialization.JavaScriptSerializer
+    $amniIds = @("llbdoeiphjhnjlohogddiignodbmlomo", "efdpcgkjbapgkncdgnimpeddblnhbaac", "opchbfkgkhchldkjhkcjhijogldbflna")
+
     $policyPaths = @(
         "HKCU:\Software\Policies\Google\Chrome\ExtensionInstallForcelist",
         "HKLM:\SOFTWARE\Policies\Google\Chrome\ExtensionInstallForcelist",
@@ -70,10 +74,18 @@ try {
     )
     foreach ($p in $policyPaths) {
         if (Test-Path $p) {
-            Remove-ItemProperty -Path $p -Name "100" -ErrorAction SilentlyContinue | Out-Null
-            Remove-ItemProperty -Path $p -Name "101" -ErrorAction SilentlyContinue | Out-Null
-            Remove-ItemProperty -Path $p -Name "102" -ErrorAction SilentlyContinue | Out-Null
-            Remove-ItemProperty -Path $p -Name "103" -ErrorAction SilentlyContinue | Out-Null
+            $props = Get-ItemProperty -Path $p -ErrorAction SilentlyContinue
+            if ($props) {
+                foreach ($prop in $props.PSObject.Properties) {
+                    if ($prop.Name -notlike "PS*" -and $prop.Value -is [string]) {
+                        foreach ($aid in $amniIds) {
+                            if ($prop.Value.StartsWith("$aid;", [System.StringComparison]::OrdinalIgnoreCase)) {
+                                Remove-ItemProperty -Path $p -Name $prop.Name -ErrorAction SilentlyContinue | Out-Null
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -85,6 +97,24 @@ try {
     )
     foreach ($item in $browserPolicyKeys) {
         if (Test-Path $item.Path) {
+            $existing = (Get-ItemProperty -Path $item.Path -Name "ExtensionSettings" -ErrorAction SilentlyContinue).ExtensionSettings
+            if ($existing) {
+                try {
+                    $parsed = $ser.DeserializeObject($existing)
+                    if ($parsed -is [System.Collections.IDictionary]) {
+                        $map = @{}
+                        foreach ($k in $parsed.Keys) { $map[$k] = $parsed[$k] }
+                        foreach ($aid in $amniIds) {
+                            if ($map.ContainsKey($aid)) { $map.Remove($aid) | Out-Null }
+                        }
+                        if ($map.Count -eq 0) {
+                            Remove-ItemProperty -Path $item.Path -Name "ExtensionSettings" -ErrorAction SilentlyContinue | Out-Null
+                        } else {
+                            Set-ItemProperty -Path $item.Path -Name "ExtensionSettings" -Value ($ser.Serialize($map)) -Type String -Force | Out-Null
+                        }
+                    }
+                } catch {}
+            }
             Remove-ItemProperty -Path $item.Path -Name $item.Incognito -ErrorAction SilentlyContinue | Out-Null
             Remove-ItemProperty -Path $item.Path -Name $item.Guest -ErrorAction SilentlyContinue | Out-Null
         }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AboutAmnShieldDialog extends StatelessWidget {
   const AboutAmnShieldDialog({super.key});
@@ -53,7 +53,7 @@ class AboutAmnShieldDialog extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'v0.1.0 - Desktop Edition',
+              'v0.1.1 - Desktop Edition',
               style: TextStyle(
                 fontSize: 12,
                 color: theme.colorScheme.onPrimary.withValues(alpha: 0.8),
@@ -69,85 +69,101 @@ class AboutAmnShieldDialog extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-            const Text(
-              'AmniShield Guardian is a next-generation distraction blocking and digital focus platform engineered for desktop.',
-              style: TextStyle(height: 1.4, color: Colors.grey),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              'Core Capabilities & Technologies',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 15,
-                color: theme.colorScheme.primary,
+              const Text(
+                'AmniShield Guardian is a next-generation distraction blocking and digital focus platform engineered for desktop.',
+                style: TextStyle(height: 1.4, color: Colors.grey),
               ),
-            ),
-            const SizedBox(height: 10),
-            _buildFeatureRow(Icons.security, 'Real-Time Process Interceptor', 'C# Guardian Background Service'),
-            _buildFeatureRow(Icons.apps, '100% App Discovery & Icon Engine', 'Native Win32 Resource Extractor'),
-            _buildFeatureRow(Icons.verified_user, 'User Whitelist & Custom Protection', 'Zero False Termination Guarantee'),
-            _buildFeatureRow(Icons.web, 'System-Wide Web Filter', 'Hosts File & Domain Filter Packs'),
-            _buildFeatureRow(Icons.psychology, 'Focus Overlay & Quotes Engine', 'Motivational Overlay Warning'),
-            const SizedBox(height: 20),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainerHigh.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: theme.colorScheme.outlineVariant),
+              const SizedBox(height: 20),
+              Text(
+                'Core Capabilities & Technologies',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                  color: theme.colorScheme.primary,
+                ),
               ),
-              child: Row(
+              const SizedBox(height: 10),
+              _buildFeatureRow(Icons.security, 'Real-Time Process Interceptor',
+                  'C# Guardian Background Service'),
+              _buildFeatureRow(Icons.apps, '100% App Discovery & Icon Engine',
+                  'Native Win32 Resource Extractor'),
+              _buildFeatureRow(
+                  Icons.verified_user,
+                  'User Whitelist & Custom Protection',
+                  'Zero False Termination Guarantee'),
+              _buildFeatureRow(Icons.web, 'System-Wide Web Filter',
+                  'Hosts File & Domain Filter Packs'),
+              _buildFeatureRow(
+                  Icons.psychology,
+                  'Focus Overlay & Quotes Engine',
+                  'Motivational Overlay Warning'),
+              const SizedBox(height: 20),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surfaceContainerHigh
+                      .withValues(alpha: 0.5),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: theme.colorScheme.outlineVariant),
+                ),
+                child: Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.asset(
+                        'assets/images/alhaq_logo.png',
+                        width: 36,
+                        height: 36,
+                        fit: BoxFit.contain,
+                        errorBuilder: (context, error, stackTrace) =>
+                            const Icon(Icons.business, size: 36),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: const [
+                          Text(
+                            'Built by Al-Haq Studio',
+                            style: TextStyle(
+                                fontWeight: FontWeight.bold, fontSize: 13),
+                          ),
+                          Text(
+                            'Developed by Habib Mukhlis | Al-Haq.uk',
+                            style: TextStyle(fontSize: 11, color: Colors.grey),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Divider(),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.asset(
-                      'assets/images/alhaq_logo.png',
-                      width: 36,
-                      height: 36,
-                      fit: BoxFit.contain,
-                      errorBuilder: (context, error, stackTrace) => const Icon(Icons.business, size: 36),
+                  Expanded(
+                    child: Text(
+                      '© 2026 Al-Haq Studio. All rights reserved.',
+                      style:
+                          TextStyle(fontSize: 12, color: Colors.grey.shade600),
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [
-                        Text(
-                          'Built by Al-Haq Studio',
-                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                        ),
-                        Text(
-                          'Developed by Habib Mukhlis | Al-Haq.uk',
-                          style: TextStyle(fontSize: 11, color: Colors.grey),
-                        ),
-                      ],
-                    ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'All Rights Reserved',
+                    style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey.shade600,
+                        fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: 12),
-            const Divider(),
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    '© 2026 Al-Haq Studio. All rights reserved.',
-                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  'All Rights Reserved',
-                  style: TextStyle(fontSize: 12, color: Colors.grey.shade600, fontWeight: FontWeight.bold),
-                ),
-              ],
-            ),
-          ],
-        ),
+            ],
+          ),
         ),
       ),
       actions: [
@@ -156,7 +172,8 @@ class AboutAmnShieldDialog extends StatelessWidget {
           style: ElevatedButton.styleFrom(
             backgroundColor: theme.colorScheme.primary,
             foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
           child: const Text('Close'),
         ),
@@ -175,8 +192,11 @@ class AboutAmnShieldDialog extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                Text(subtitle, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+                Text(title,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 13)),
+                Text(subtitle,
+                    style: const TextStyle(fontSize: 11, color: Colors.grey)),
               ],
             ),
           ),

@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../services/app_discovery_service.dart';
 import '../../services/app_usage_service.dart';
 import '../../services/system_apps_filter.dart';
@@ -22,7 +22,8 @@ class UsageTabWidget extends StatefulWidget {
   State<UsageTabWidget> createState() => _UsageTabWidgetState();
 }
 
-class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProviderStateMixin {
+class _UsageTabWidgetState extends State<UsageTabWidget>
+    with SingleTickerProviderStateMixin {
   final TextEditingController _searchController = TextEditingController();
   String _searchFilter = '';
   String? _selectedAppExe;
@@ -65,7 +66,20 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
   }
 
   String _formatDateShort(DateTime d) {
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec'
+    ];
     return '${months[d.month - 1]} ${d.day}';
   }
 
@@ -107,7 +121,8 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
   }
 
   Future<void> _showSetLimitDialog(String appExe) async {
-    final TextEditingController customController = TextEditingController(text: '60');
+    final TextEditingController customController =
+        TextEditingController(text: '60');
 
     await showDialog(
       context: context,
@@ -115,12 +130,16 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
         return StatefulBuilder(
           builder: (dialogContext, setDialogState) {
             return AlertDialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16)),
               title: Row(
                 children: [
                   const Icon(Icons.alarm_add, color: Colors.orange),
                   const SizedBox(width: 10),
-                  Expanded(child: Text('Set Daily Limit for $appExe', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
+                  Expanded(
+                      child: Text('Set Daily Limit for $appExe',
+                          style: const TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.bold))),
                 ],
               ),
               content: Column(
@@ -165,17 +184,21 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
                 TextButton(
                   onPressed: () async {
                     await AppUsageService.removeAppLimit(appExe);
-                    if (dialogContext.mounted) Navigator.of(dialogContext).pop();
+                    if (dialogContext.mounted)
+                      Navigator.of(dialogContext).pop();
                   },
-                  child: const Text('Remove Limit', style: TextStyle(color: Colors.red)),
+                  child: const Text('Remove Limit',
+                      style: TextStyle(color: Colors.red)),
                 ),
                 ElevatedButton(
                   onPressed: () async {
-                    final mins = int.tryParse(customController.text.trim()) ?? 0;
+                    final mins =
+                        int.tryParse(customController.text.trim()) ?? 0;
                     if (mins > 0) {
                       await AppUsageService.setAppLimit(appExe, mins);
                     }
-                    if (dialogContext.mounted) Navigator.of(dialogContext).pop();
+                    if (dialogContext.mounted)
+                      Navigator.of(dialogContext).pop();
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Theme.of(context).colorScheme.primary,
@@ -195,7 +218,8 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
     await AppUsageService.ignoreApp(executable, purgeExisting: true);
     if (!mounted) return;
     if (_selectedAppExe != null &&
-        SystemAppsFilter.normalizeName(_selectedAppExe!) == SystemAppsFilter.normalizeName(executable)) {
+        SystemAppsFilter.normalizeName(_selectedAppExe!) ==
+            SystemAppsFilter.normalizeName(executable)) {
       setState(() => _selectedAppExe = null);
     }
     ScaffoldMessenger.of(context).showSnackBar(
@@ -237,8 +261,10 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
             }).toList();
 
             return AlertDialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              title: const Text('Select Application for Time Limit', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16)),
+              title: const Text('Select Application for Time Limit',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
               content: SizedBox(
                 width: 500,
                 height: 400,
@@ -249,7 +275,8 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
                         hintText: 'Search installed applications...',
                         prefixIcon: const Icon(Icons.search),
                         isDense: true,
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                        border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12)),
                       ),
                       onChanged: (val) {
                         setModalState(() {
@@ -269,15 +296,20 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
                               displayName: item.name,
                               path: item.path,
                             ),
-                            title: Text(item.name, style: const TextStyle(fontWeight: FontWeight.bold)),
-                            subtitle: Text(item.executable, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                            title: Text(item.name,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.bold)),
+                            subtitle: Text(item.executable,
+                                style: const TextStyle(
+                                    fontSize: 12, color: Colors.grey)),
                             trailing: ElevatedButton(
                               onPressed: () {
                                 Navigator.of(context).pop();
                                 _showSetLimitDialog(item.executable);
                               },
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: Theme.of(context).colorScheme.primary,
+                                backgroundColor:
+                                    Theme.of(context).colorScheme.primary,
                                 foregroundColor: Colors.white,
                               ),
                               child: const Text('Set Limit'),
@@ -340,7 +372,8 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
       Color(0xFF818CF8),
     ];
 
-    final sortedApps = List.of(usageList)..sort((a, b) => b.usedSeconds.compareTo(a.usedSeconds));
+    final sortedApps = List.of(usageList)
+      ..sort((a, b) => b.usedSeconds.compareTo(a.usedSeconds));
     final topApps = sortedApps.where((a) => a.usedSeconds > 0).take(4).toList();
     for (int i = 0; i < topApps.length; i++) {
       final app = topApps[i];
@@ -364,7 +397,8 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
             // Master Switch Card — always fully visible and interactive
             Card(
               elevation: 2,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16)),
               child: Padding(
                 padding: const EdgeInsets.all(20.0),
                 child: Row(
@@ -380,7 +414,9 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
                       child: Icon(
                         Icons.timer_outlined,
                         size: 32,
-                        color: widget.isUsageTrackerEnabled ? Colors.purple : Colors.grey,
+                        color: widget.isUsageTrackerEnabled
+                            ? Colors.purple
+                            : Colors.grey,
                       ),
                     ),
                     const SizedBox(width: 16),
@@ -390,14 +426,16 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
                         children: [
                           const Text(
                             'App Usage Tracker & Time Limits Engine',
-                            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                                fontSize: 18, fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             widget.isUsageTrackerEnabled
                                 ? 'Monitoring active app screen time and enforcing daily usage time limits.'
                                 : 'Usage tracking is paused. App limits will not be enforced.',
-                            style: const TextStyle(color: Colors.grey, fontSize: 13),
+                            style: const TextStyle(
+                                color: Colors.grey, fontSize: 13),
                           ),
                         ],
                       ),
@@ -425,9 +463,11 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
                     // Timeframe Filter Bar (Daily default, Weekly, Monthly, Custom)
                     Card(
                       elevation: 1,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14)),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16.0, vertical: 12.0),
                         child: Wrap(
                           spacing: 12,
                           runSpacing: 10,
@@ -437,10 +477,18 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
                             SegmentedButton<UsageTimeframe>(
                               showSelectedIcon: false,
                               segments: const [
-                                ButtonSegment(value: UsageTimeframe.daily, label: Text('Daily')),
-                                ButtonSegment(value: UsageTimeframe.weekly, label: Text('Weekly')),
-                                ButtonSegment(value: UsageTimeframe.monthly, label: Text('Monthly')),
-                                ButtonSegment(value: UsageTimeframe.custom, label: Text('Custom')),
+                                ButtonSegment(
+                                    value: UsageTimeframe.daily,
+                                    label: Text('Daily')),
+                                ButtonSegment(
+                                    value: UsageTimeframe.weekly,
+                                    label: Text('Weekly')),
+                                ButtonSegment(
+                                    value: UsageTimeframe.monthly,
+                                    label: Text('Monthly')),
+                                ButtonSegment(
+                                    value: UsageTimeframe.custom,
+                                    label: Text('Custom')),
                               ],
                               selected: {_selectedTimeframe},
                               onSelectionChanged: (selection) {
@@ -461,7 +509,8 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
                                 if (_selectedTimeframe == UsageTimeframe.custom)
                                   OutlinedButton.icon(
                                     onPressed: _pickCustomDateRange,
-                                    icon: const Icon(Icons.date_range, size: 16),
+                                    icon:
+                                        const Icon(Icons.date_range, size: 16),
                                     label: Text(
                                       _customDateRange == null
                                           ? 'Pick Dates'
@@ -471,12 +520,17 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
                                 else
                                   Text(
                                     'Showing $periodLabel',
-                                    style: const TextStyle(fontSize: 12, color: Colors.grey, fontWeight: FontWeight.w500),
+                                    style: const TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.grey,
+                                        fontWeight: FontWeight.w500),
                                   ),
                                 const SizedBox(width: 12),
                                 OutlinedButton.icon(
                                   onPressed: _showManageIgnoredDialog,
-                                  icon: const Icon(Icons.visibility_off_outlined, size: 16),
+                                  icon: const Icon(
+                                      Icons.visibility_off_outlined,
+                                      size: 16),
                                   label: Text(
                                     SystemAppsFilter.cachedUserIgnored.isEmpty
                                         ? 'Manage Ignored'
@@ -495,16 +549,20 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
                     // Interactive ScreenTime Donut Analytics Card
                     Card(
                       elevation: 2,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16)),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 24.0, horizontal: 20.0),
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 24.0, horizontal: 20.0),
                         child: Center(
                           child: InteractiveScreenTimeDonut(
-                            totalTimeFormatted: _formatSeconds(totalOverallSeconds),
+                            totalTimeFormatted:
+                                _formatSeconds(totalOverallSeconds),
                             totalSeconds: totalOverallSeconds,
                             slices: donutSlices,
                             selectedId: _selectedAppExe,
-                            onSelected: (id) => setState(() => _selectedAppExe = id),
+                            onSelected: (id) =>
+                                setState(() => _selectedAppExe = id),
                           ),
                         ),
                       ),
@@ -520,7 +578,8 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
                             context,
                             title: 'App Screen Time',
                             value: _formatSeconds(totalAppSeconds),
-                            subtitle: '${usageList.length} apps tracked ($periodLabel)',
+                            subtitle:
+                                '${usageList.length} apps tracked ($periodLabel)',
                             icon: Icons.apps,
                             color: Colors.purple.shade700,
                           ),
@@ -531,7 +590,8 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
                             context,
                             title: 'Web Browse Time',
                             value: _formatSeconds(totalWebSeconds),
-                            subtitle: '${webStats.length} sites visited ($periodLabel)',
+                            subtitle:
+                                '${webStats.length} sites visited ($periodLabel)',
                             icon: Icons.language,
                             color: Colors.blue.shade700,
                           ),
@@ -544,7 +604,9 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
                             value: '$limitedAppsCount / $exceededAppsCount',
                             subtitle: 'Active / Exceeded today',
                             icon: Icons.alarm,
-                            color: exceededAppsCount > 0 ? Colors.red : Colors.orange.shade800,
+                            color: exceededAppsCount > 0
+                                ? Colors.red
+                                : Colors.orange.shade800,
                           ),
                         ),
                       ],
@@ -555,7 +617,8 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
                     // Sub TabBar: App Usage | Website Usage
                     Card(
                       elevation: 2,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16)),
                       child: Column(
                         children: [
                           TabBar(
@@ -566,22 +629,33 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
                             indicatorWeight: 3,
                             onTap: (_) => setState(() {}),
                             tabs: const [
-                              Tab(icon: Icon(Icons.apps), text: 'App Screen Time'),
-                              Tab(icon: Icon(Icons.language), text: 'Website Usage'),
+                              Tab(
+                                  icon: Icon(Icons.apps),
+                                  text: 'App Screen Time'),
+                              Tab(
+                                  icon: Icon(Icons.language),
+                                  text: 'Website Usage'),
                             ],
                           ),
                           const Divider(height: 1),
                           SizedBox(
                             height: _subTabController.index == 0
-                                ? (usageList.isEmpty ? 200 : (usageList.length * 100.0).clamp(200, 600))
-                                : (webStats.isEmpty ? 200 : (webStats.length * 80.0).clamp(200, 600)),
+                                ? (usageList.isEmpty
+                                    ? 200
+                                    : (usageList.length * 100.0)
+                                        .clamp(200, 600))
+                                : (webStats.isEmpty
+                                    ? 200
+                                    : (webStats.length * 80.0).clamp(200, 600)),
                             child: TabBarView(
                               controller: _subTabController,
                               children: [
                                 // App Screen Time Tab
-                                _buildAppUsageView(context, usageList, totalAppSeconds),
+                                _buildAppUsageView(
+                                    context, usageList, totalAppSeconds),
                                 // Website Usage Tab
-                                _buildWebUsageView(context, webStats, totalWebSeconds),
+                                _buildWebUsageView(
+                                    context, webStats, totalWebSeconds),
                               ],
                             ),
                           ),
@@ -602,7 +676,8 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
                           backgroundColor: theme.colorScheme.primary,
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12)),
                         ),
                       ),
                     ),
@@ -616,7 +691,8 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
     );
   }
 
-  Widget _buildAppUsageView(BuildContext context, List<AppUsageLimit> usageList, int totalSeconds) {
+  Widget _buildAppUsageView(
+      BuildContext context, List<AppUsageLimit> usageList, int totalSeconds) {
     final theme = Theme.of(context);
     final filteredList = usageList.where((item) {
       if (_searchFilter.isEmpty) return true;
@@ -632,8 +708,10 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
             children: [
               Icon(Icons.hourglass_empty, size: 48, color: Colors.grey),
               SizedBox(height: 12),
-              Text('No app usage recorded today yet.', style: TextStyle(fontWeight: FontWeight.bold)),
-              Text('Launch desktop apps to begin tracking.', style: TextStyle(color: Colors.grey, fontSize: 13)),
+              Text('No app usage recorded today yet.',
+                  style: TextStyle(fontWeight: FontWeight.bold)),
+              Text('Launch desktop apps to begin tracking.',
+                  style: TextStyle(color: Colors.grey, fontSize: 13)),
             ],
           ),
         ),
@@ -655,7 +733,8 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
                   hintText: 'Search tracked apps (${usageList.length})...',
                   prefixIcon: const Icon(Icons.search),
                   isDense: true,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12)),
                 ),
               ),
             ),
@@ -665,13 +744,15 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
               itemBuilder: (context, index) {
                 final item = filteredList[index];
                 final appName = item.executable.replaceAll('.exe', '');
-                final fraction = totalSeconds > 0 ? item.usedSeconds / totalSeconds : 0.0;
+                final fraction =
+                    totalSeconds > 0 ? item.usedSeconds / totalSeconds : 0.0;
 
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 10.0),
                   child: Row(
                     children: [
-                      AppIconWidget(executable: item.executable, displayName: appName),
+                      AppIconWidget(
+                          executable: item.executable, displayName: appName),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -686,28 +767,44 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
                                       Flexible(
                                         child: Text(
                                           item.executable,
-                                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                          style: const TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 13),
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                       ),
                                       const SizedBox(width: 8),
                                       if (item.isExceeded)
                                         Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 6, vertical: 2),
                                           decoration: BoxDecoration(
                                             color: Colors.red,
-                                            borderRadius: BorderRadius.circular(4),
+                                            borderRadius:
+                                                BorderRadius.circular(4),
                                           ),
-                                          child: const Text('EXCEEDED', style: TextStyle(fontSize: 9, color: Colors.white, fontWeight: FontWeight.bold)),
+                                          child: const Text('EXCEEDED',
+                                              style: TextStyle(
+                                                  fontSize: 9,
+                                                  color: Colors.white,
+                                                  fontWeight: FontWeight.bold)),
                                         )
                                       else if (item.limitMinutes > 0)
                                         Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 6, vertical: 2),
                                           decoration: BoxDecoration(
-                                            color: Colors.orange.withValues(alpha: 0.2),
-                                            borderRadius: BorderRadius.circular(4),
+                                            color: Colors.orange
+                                                .withValues(alpha: 0.2),
+                                            borderRadius:
+                                                BorderRadius.circular(4),
                                           ),
-                                          child: Text('${item.limitMinutes}m/day', style: const TextStyle(fontSize: 9, color: Colors.orange, fontWeight: FontWeight.bold)),
+                                          child: Text(
+                                              '${item.limitMinutes}m/day',
+                                              style: const TextStyle(
+                                                  fontSize: 9,
+                                                  color: Colors.orange,
+                                                  fontWeight: FontWeight.bold)),
                                         ),
                                     ],
                                   ),
@@ -716,11 +813,15 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
                                   children: [
                                     Text(
                                       _formatSeconds(item.usedSeconds),
-                                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: theme.colorScheme.primary),
+                                      style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 13,
+                                          color: theme.colorScheme.primary),
                                     ),
                                     Text(
                                       ' (${(fraction * 100).toStringAsFixed(0)}%)',
-                                      style: const TextStyle(fontSize: 11, color: Colors.grey),
+                                      style: const TextStyle(
+                                          fontSize: 11, color: Colors.grey),
                                     ),
                                   ],
                                 ),
@@ -730,11 +831,14 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
                             ClipRRect(
                               borderRadius: BorderRadius.circular(6),
                               child: LinearProgressIndicator(
-                                value: item.limitMinutes > 0 ? item.progress : fraction,
+                                value: item.limitMinutes > 0
+                                    ? item.progress
+                                    : fraction,
                                 backgroundColor: Colors.grey.shade200,
                                 color: item.isExceeded
                                     ? Colors.red
-                                    : (item.limitMinutes > 0 && item.progress > 0.8
+                                    : (item.limitMinutes > 0 &&
+                                            item.progress > 0.8
                                         ? Colors.orange
                                         : Colors.purple.shade400),
                                 minHeight: 8,
@@ -745,13 +849,20 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
                       ),
                       const SizedBox(width: 4),
                       IconButton(
-                        icon: const Icon(Icons.visibility_off_outlined, size: 18, color: Colors.grey),
+                        icon: const Icon(Icons.visibility_off_outlined,
+                            size: 18, color: Colors.grey),
                         tooltip: 'Ignore app (exclude from usage & blocking)',
                         onPressed: () => _ignoreAppFromUsage(item.executable),
                       ),
                       IconButton(
-                        icon: Icon(item.limitMinutes > 0 ? Icons.edit : Icons.alarm_add, size: 18, color: Colors.grey),
-                        tooltip: item.limitMinutes > 0 ? 'Edit Limit' : 'Set Limit',
+                        icon: Icon(
+                            item.limitMinutes > 0
+                                ? Icons.edit
+                                : Icons.alarm_add,
+                            size: 18,
+                            color: Colors.grey),
+                        tooltip:
+                            item.limitMinutes > 0 ? 'Edit Limit' : 'Set Limit',
                         onPressed: () => _showSetLimitDialog(item.executable),
                       ),
                     ],
@@ -765,8 +876,8 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
     );
   }
 
-  Widget _buildWebUsageView(BuildContext context, List<WebUsageStat> webStats, int totalSeconds) {
-
+  Widget _buildWebUsageView(
+      BuildContext context, List<WebUsageStat> webStats, int totalSeconds) {
     if (webStats.isEmpty) {
       return const Center(
         child: Padding(
@@ -776,8 +887,10 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
             children: [
               Icon(Icons.language, size: 48, color: Colors.grey),
               SizedBox(height: 12),
-              Text('No web browsing data recorded today.', style: TextStyle(fontWeight: FontWeight.bold)),
-              Text('Website tracking updates from browser extension sync.', style: TextStyle(color: Colors.grey, fontSize: 13)),
+              Text('No web browsing data recorded today.',
+                  style: TextStyle(fontWeight: FontWeight.bold)),
+              Text('Website tracking updates from browser extension sync.',
+                  style: TextStyle(color: Colors.grey, fontSize: 13)),
             ],
           ),
         ),
@@ -806,7 +919,8 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
               itemCount: webStats.length,
               itemBuilder: (context, index) {
                 final stat = webStats[index];
-                final fraction = totalSeconds > 0 ? stat.usedSeconds / totalSeconds : 0.0;
+                final fraction =
+                    totalSeconds > 0 ? stat.usedSeconds / totalSeconds : 0.0;
                 final barColor = barColors[index % barColors.length];
 
                 return Padding(
@@ -833,7 +947,9 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
                                 Flexible(
                                   child: Text(
                                     stat.domain,
-                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 13),
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
@@ -841,11 +957,15 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
                                   children: [
                                     Text(
                                       _formatSeconds(stat.usedSeconds),
-                                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: barColor),
+                                      style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 13,
+                                          color: barColor),
                                     ),
                                     Text(
                                       ' (${(fraction * 100).toStringAsFixed(0)}%)',
-                                      style: const TextStyle(fontSize: 11, color: Colors.grey),
+                                      style: const TextStyle(
+                                          fontSize: 11, color: Colors.grey),
                                     ),
                                   ],
                                 ),
@@ -903,11 +1023,20 @@ class _UsageTabWidgetState extends State<UsageTabWidget> with SingleTickerProvid
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: TextStyle(fontSize: 12, color: Colors.grey.shade600, fontWeight: FontWeight.bold)),
+                  Text(title,
+                      style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey.shade600,
+                          fontWeight: FontWeight.bold)),
                   const SizedBox(height: 2),
-                  Text(value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: color)),
+                  Text(value,
+                      style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: color)),
                   const SizedBox(height: 2),
-                  Text(subtitle, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+                  Text(subtitle,
+                      style: const TextStyle(fontSize: 11, color: Colors.grey)),
                 ],
               ),
             ),
@@ -927,7 +1056,8 @@ class _ManageIgnoredDialog extends StatefulWidget {
   State<_ManageIgnoredDialog> createState() => _ManageIgnoredDialogState();
 }
 
-class _ManageIgnoredDialogState extends State<_ManageIgnoredDialog> with SingleTickerProviderStateMixin {
+class _ManageIgnoredDialogState extends State<_ManageIgnoredDialog>
+    with SingleTickerProviderStateMixin {
   final TextEditingController _inputController = TextEditingController();
   final TextEditingController _pickerSearchController = TextEditingController();
   late TabController _tabController;
@@ -969,7 +1099,9 @@ class _ManageIgnoredDialogState extends State<_ManageIgnoredDialog> with SingleT
     if (_tabController.indexIsChanging) return;
     if (_tabController.index == 1 && !_loadedRunning && !_loadingRunning) {
       _loadRunningApps();
-    } else if (_tabController.index == 2 && !_loadedInstalled && !_loadingInstalled) {
+    } else if (_tabController.index == 2 &&
+        !_loadedInstalled &&
+        !_loadingInstalled) {
       _loadInstalledApps();
     }
   }
@@ -977,7 +1109,8 @@ class _ManageIgnoredDialogState extends State<_ManageIgnoredDialog> with SingleT
   Future<void> _loadRunningApps() async {
     setState(() => _loadingRunning = true);
     try {
-      final list = await AppDiscoveryService.getRunningApps(includeUserIgnored: true);
+      final list =
+          await AppDiscoveryService.getRunningApps(includeUserIgnored: true);
       if (mounted) {
         setState(() {
           _runningApps = list;
@@ -993,7 +1126,8 @@ class _ManageIgnoredDialogState extends State<_ManageIgnoredDialog> with SingleT
   Future<void> _loadInstalledApps() async {
     setState(() => _loadingInstalled = true);
     try {
-      final list = await AppDiscoveryService.getInstalledApps(includeUserIgnored: true);
+      final list =
+          await AppDiscoveryService.getInstalledApps(includeUserIgnored: true);
       if (mounted) {
         setState(() {
           _installedApps = list;
@@ -1070,7 +1204,8 @@ class _ManageIgnoredDialogState extends State<_ManageIgnoredDialog> with SingleT
                   hintText: 'e.g. ollama, docker, my_utility',
                   isDense: true,
                   prefixIcon: const Icon(Icons.add_circle_outline),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10)),
                 ),
                 onSubmitted: (_) => _handleAdd(),
               ),
@@ -1084,7 +1219,8 @@ class _ManageIgnoredDialogState extends State<_ManageIgnoredDialog> with SingleT
             OutlinedButton.icon(
               onPressed: _handlePickFile,
               icon: const Icon(Icons.folder_open, size: 16),
-              label: Text((!kIsWeb && Platform.isWindows) ? 'Browse .exe' : 'Browse'),
+              label: Text(
+                  (!kIsWeb && Platform.isWindows) ? 'Browse .exe' : 'Browse'),
             ),
           ],
         ),
@@ -1116,7 +1252,8 @@ class _ManageIgnoredDialogState extends State<_ManageIgnoredDialog> with SingleT
                         isWhitelisted: true,
                         size: 28,
                       ),
-                      title: Text(item, style: const TextStyle(fontWeight: FontWeight.w600)),
+                      title: Text(item,
+                          style: const TextStyle(fontWeight: FontWeight.w600)),
                       subtitle: const Text(
                         'Excluded from usage tracking & blocker',
                         style: TextStyle(fontSize: 11, color: Colors.grey),
@@ -1158,7 +1295,8 @@ class _ManageIgnoredDialogState extends State<_ManageIgnoredDialog> with SingleT
                   hintText: 'Search applications...',
                   isDense: true,
                   prefixIcon: const Icon(Icons.search),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10)),
                 ),
               ),
             ),
@@ -1175,7 +1313,9 @@ class _ManageIgnoredDialogState extends State<_ManageIgnoredDialog> with SingleT
           child: isLoading
               ? const Center(child: CircularProgressIndicator())
               : filtered.isEmpty
-                  ? Center(child: Text(emptyMessage, style: const TextStyle(color: Colors.grey)))
+                  ? Center(
+                      child: Text(emptyMessage,
+                          style: const TextStyle(color: Colors.grey)))
                   : ListView.separated(
                       itemCount: filtered.length,
                       separatorBuilder: (_, __) => const Divider(height: 1),
@@ -1191,19 +1331,25 @@ class _ManageIgnoredDialogState extends State<_ManageIgnoredDialog> with SingleT
                             isWhitelisted: ignored,
                             size: 32,
                           ),
-                          title: Text(app.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                          title: Text(app.name,
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w600)),
                           subtitle: Text(
                             app.executable,
-                            style: const TextStyle(fontSize: 11, color: Colors.grey),
+                            style: const TextStyle(
+                                fontSize: 11, color: Colors.grey),
                           ),
                           trailing: ignored
                               ? TextButton.icon(
                                   icon: const Icon(Icons.restore, size: 16),
                                   label: const Text('Restore'),
-                                  onPressed: () => _handleRemove(app.executable),
+                                  onPressed: () =>
+                                      _handleRemove(app.executable),
                                 )
                               : OutlinedButton.icon(
-                                  icon: const Icon(Icons.visibility_off_outlined, size: 15),
+                                  icon: const Icon(
+                                      Icons.visibility_off_outlined,
+                                      size: 15),
                                   label: const Text('Ignore'),
                                   onPressed: () => _ignoreRaw(app.executable),
                                 ),
@@ -1243,8 +1389,14 @@ class _ManageIgnoredDialogState extends State<_ManageIgnoredDialog> with SingleT
             indicatorColor: Theme.of(context).colorScheme.primary,
             tabs: [
               Tab(text: 'Ignored (${_ignored.length})'),
-              Tab(text: _loadedRunning ? 'Pick Running (${_runningApps.length})' : 'Pick Running'),
-              Tab(text: _loadedInstalled ? 'Pick Installed (${_installedApps.length})' : 'Pick Installed'),
+              Tab(
+                  text: _loadedRunning
+                      ? 'Pick Running (${_runningApps.length})'
+                      : 'Pick Running'),
+              Tab(
+                  text: _loadedInstalled
+                      ? 'Pick Installed (${_installedApps.length})'
+                      : 'Pick Installed'),
             ],
           ),
         ],

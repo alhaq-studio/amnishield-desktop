@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../services/extension_enforcer_service.dart';
 
 class WebFilterTab extends StatefulWidget {
@@ -42,7 +42,8 @@ class _WebFilterTabState extends State<WebFilterTab> {
   void initState() {
     super.initState();
     _checkStatus();
-    _statusTimer = Timer.periodic(const Duration(seconds: 4), (_) => _checkStatus());
+    _statusTimer =
+        Timer.periodic(const Duration(seconds: 4), (_) => _checkStatus());
   }
 
   @override
@@ -57,7 +58,8 @@ class _WebFilterTabState extends State<WebFilterTab> {
       try {
         final client = HttpClient();
         client.connectionTimeout = const Duration(seconds: 2);
-        final req = await client.getUrl(Uri.parse('http://127.0.0.1:48192/status'));
+        final req =
+            await client.getUrl(Uri.parse('http://127.0.0.1:48192/status'));
         final res = await req.close();
         serviceOnline = res.statusCode == HttpStatus.ok;
         client.close();
@@ -98,7 +100,8 @@ class _WebFilterTabState extends State<WebFilterTab> {
         final result = await Process.run('ps', ['-A', '-o', 'comm=']);
         final output = result.stdout.toString().toLowerCase();
 
-        if (output.contains('chrome') || output.contains('chromium')) list.add('Google Chrome');
+        if (output.contains('chrome') || output.contains('chromium'))
+          list.add('Google Chrome');
         if (output.contains('msedge')) list.add('Microsoft Edge');
         if (output.contains('brave')) list.add('Brave Browser');
         if (output.contains('firefox')) list.add('Mozilla Firefox');
@@ -160,7 +163,8 @@ class _WebFilterTabState extends State<WebFilterTab> {
             // Live Extension & Browser Connectivity Card
             Card(
               elevation: 2,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16)),
               child: Padding(
                 padding: const EdgeInsets.all(20.0),
                 child: Column(
@@ -174,12 +178,19 @@ class _WebFilterTabState extends State<WebFilterTab> {
                             Container(
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
-                                color: (_isServiceOnline ? Colors.green : Colors.amber).withValues(alpha: 0.15),
+                                color: (_isServiceOnline
+                                        ? Colors.green
+                                        : Colors.amber)
+                                    .withValues(alpha: 0.15),
                                 shape: BoxShape.circle,
                               ),
                               child: Icon(
-                                _isServiceOnline ? Icons.extension : Icons.extension_off,
-                                color: _isServiceOnline ? Colors.green : Colors.amber.shade800,
+                                _isServiceOnline
+                                    ? Icons.extension
+                                    : Icons.extension_off,
+                                color: _isServiceOnline
+                                    ? Colors.green
+                                    : Colors.amber.shade800,
                                 size: 24,
                               ),
                             ),
@@ -189,23 +200,29 @@ class _WebFilterTabState extends State<WebFilterTab> {
                               children: [
                                 const Text(
                                   'Browser Extension Connectivity',
-                                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                                  style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 16),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   _isServiceOnline
                                       ? 'Guardian HTTP API Active on 127.0.0.1:48192'
                                       : 'Standalone extension mode / Service offline',
-                                  style: const TextStyle(fontSize: 12, color: Colors.grey),
+                                  style: const TextStyle(
+                                      fontSize: 12, color: Colors.grey),
                                 ),
                               ],
                             ),
                           ],
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
-                            color: _isServiceOnline ? Colors.green.shade800 : Colors.grey.shade700,
+                            color: _isServiceOnline
+                                ? Colors.green.shade800
+                                : Colors.grey.shade700,
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Row(
@@ -215,13 +232,18 @@ class _WebFilterTabState extends State<WebFilterTab> {
                                 height: 8,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: _isServiceOnline ? Colors.greenAccent : Colors.amber,
+                                  color: _isServiceOnline
+                                      ? Colors.greenAccent
+                                      : Colors.amber,
                                 ),
                               ),
                               const SizedBox(width: 6),
                               Text(
                                 _isServiceOnline ? 'CONNECTED' : 'DISCONNECTED',
-                                style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.white),
+                                style: const TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white),
                               ),
                             ],
                           ),
@@ -241,21 +263,32 @@ class _WebFilterTabState extends State<WebFilterTab> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text('Active Syncing Browsers', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.grey)),
+                              const Text('Active Syncing Browsers',
+                                  style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.grey)),
                               const SizedBox(height: 6),
                               Wrap(
                                 spacing: 8,
                                 runSpacing: 6,
                                 children: _detectedBrowsers.map((b) {
-                                  final isChromeOrEdge = b.contains('Chrome') || b.contains('Edge');
+                                  final isChromeOrEdge = b.contains('Chrome') ||
+                                      b.contains('Edge');
                                   return Chip(
                                     avatar: Icon(
-                                      isChromeOrEdge ? Icons.language : Icons.public,
+                                      isChromeOrEdge
+                                          ? Icons.language
+                                          : Icons.public,
                                       size: 14,
                                       color: theme.colorScheme.primary,
                                     ),
-                                    label: Text(b, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-                                    backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.08),
+                                    label: Text(b,
+                                        style: const TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.bold)),
+                                    backgroundColor: theme.colorScheme.primary
+                                        .withValues(alpha: 0.08),
                                     side: BorderSide.none,
                                     visualDensity: VisualDensity.compact,
                                   );
@@ -268,7 +301,11 @@ class _WebFilterTabState extends State<WebFilterTab> {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            const Text('Tamper Protection Policy', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.grey)),
+                            const Text('Tamper Protection Policy',
+                                style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.grey)),
                             const SizedBox(height: 6),
                             Chip(
                               avatar: Icon(
@@ -278,9 +315,14 @@ class _WebFilterTabState extends State<WebFilterTab> {
                               ),
                               label: Text(
                                 _isEnforced ? 'POLICY ENFORCED' : 'STANDARD',
-                                style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.white),
+                                style: const TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white),
                               ),
-                              backgroundColor: _isEnforced ? Colors.purple.shade700 : Colors.grey.shade600,
+                              backgroundColor: _isEnforced
+                                  ? Colors.purple.shade700
+                                  : Colors.grey.shade600,
                               side: BorderSide.none,
                               visualDensity: VisualDensity.compact,
                             ),
@@ -308,8 +350,10 @@ class _WebFilterTabState extends State<WebFilterTab> {
               children: [
                 Expanded(
                   child: CheckboxListTile(
-                    title: const Text('Adult Content Pack', style: TextStyle(fontWeight: FontWeight.bold)),
-                    subtitle: const Text('Blocks 50,000+ inappropriate websites offline.'),
+                    title: const Text('Adult Content Pack',
+                        style: TextStyle(fontWeight: FontWeight.bold)),
+                    subtitle: const Text(
+                        'Blocks 50,000+ inappropriate websites offline.'),
                     value: widget.adultBlockActive,
                     activeColor: theme.colorScheme.primary,
                     onChanged: (val) => widget.onToggleAdultPack(val ?? false),
@@ -317,8 +361,10 @@ class _WebFilterTabState extends State<WebFilterTab> {
                 ),
                 Expanded(
                   child: CheckboxListTile(
-                    title: const Text('Social Media Pack', style: TextStyle(fontWeight: FontWeight.bold)),
-                    subtitle: const Text('Blocks Facebook, Instagram, Twitter, etc.'),
+                    title: const Text('Social Media Pack',
+                        style: TextStyle(fontWeight: FontWeight.bold)),
+                    subtitle:
+                        const Text('Blocks Facebook, Instagram, Twitter, etc.'),
                     value: widget.socialBlockActive,
                     activeColor: theme.colorScheme.primary,
                     onChanged: (val) => widget.onToggleSocialPack(val ?? false),
@@ -341,8 +387,11 @@ class _WebFilterTabState extends State<WebFilterTab> {
                 if (widget.blockedDomains.isNotEmpty)
                   TextButton.icon(
                     onPressed: () => _confirmRemoveAll(context),
-                    icon: const Icon(Icons.delete_sweep, size: 18, color: Colors.red),
-                    label: const Text('Clear All Domains', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+                    icon: const Icon(Icons.delete_sweep,
+                        size: 18, color: Colors.red),
+                    label: const Text('Clear All Domains',
+                        style: TextStyle(
+                            color: Colors.red, fontWeight: FontWeight.bold)),
                   ),
               ],
             ),
@@ -354,7 +403,8 @@ class _WebFilterTabState extends State<WebFilterTab> {
                     controller: widget.domainInputController,
                     decoration: InputDecoration(
                       hintText: 'e.g. reddit.com',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12)),
                     ),
                     onSubmitted: (_) => widget.onAddDomain(),
                   ),
@@ -367,8 +417,10 @@ class _WebFilterTabState extends State<WebFilterTab> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: theme.colorScheme.primary,
                     foregroundColor: theme.colorScheme.onPrimary,
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 24, vertical: 16),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
                   ),
                 )
               ],
@@ -379,7 +431,9 @@ class _WebFilterTabState extends State<WebFilterTab> {
               child: widget.blockedDomains.isEmpty
                   ? const Center(child: Text('No custom domains blocked.'))
                   : ListView.builder(
-                      itemCount: widget.blockedDomains.length > 100 ? 100 : widget.blockedDomains.length,
+                      itemCount: widget.blockedDomains.length > 100
+                          ? 100
+                          : widget.blockedDomains.length,
                       itemBuilder: (context, index) {
                         final domain = widget.blockedDomains[index];
                         return Card(
@@ -391,7 +445,8 @@ class _WebFilterTabState extends State<WebFilterTab> {
                             ),
                             title: Text(domain),
                             trailing: IconButton(
-                              icon: const Icon(Icons.delete_outline, color: Colors.red),
+                              icon: const Icon(Icons.delete_outline,
+                                  color: Colors.red),
                               onPressed: () => widget.onRemoveDomain(domain),
                             ),
                           ),

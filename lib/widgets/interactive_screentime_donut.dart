@@ -1,5 +1,5 @@
 import 'dart:math';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class DonutSliceData {
   final String id;
@@ -36,10 +36,12 @@ class InteractiveScreenTimeDonut extends StatefulWidget {
   });
 
   @override
-  State<InteractiveScreenTimeDonut> createState() => _InteractiveScreenTimeDonutState();
+  State<InteractiveScreenTimeDonut> createState() =>
+      _InteractiveScreenTimeDonutState();
 }
 
-class _InteractiveScreenTimeDonutState extends State<InteractiveScreenTimeDonut> {
+class _InteractiveScreenTimeDonutState
+    extends State<InteractiveScreenTimeDonut> {
   String? _hoveredId;
 
   String _formatSeconds(int seconds) {
@@ -67,8 +69,12 @@ class _InteractiveScreenTimeDonutState extends State<InteractiveScreenTimeDonut>
     }
 
     final centerLabel = activeSlice?.label.toUpperCase() ?? 'SCREENTIME';
-    final centerTime = activeSlice != null ? _formatSeconds(activeSlice.seconds) : widget.totalTimeFormatted;
-    final centerSub = activeSlice != null ? '${(activeSlice.ratio * 100).toInt()}% of total' : '${widget.slices.length} Tracked';
+    final centerTime = activeSlice != null
+        ? _formatSeconds(activeSlice.seconds)
+        : widget.totalTimeFormatted;
+    final centerSub = activeSlice != null
+        ? '${(activeSlice.ratio * 100).toInt()}% of total'
+        : '${widget.slices.length} Tracked';
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -101,7 +107,8 @@ class _InteractiveScreenTimeDonutState extends State<InteractiveScreenTimeDonut>
 
                   for (final slice in widget.slices) {
                     final sweep = slice.ratio * 2 * pi;
-                    if (angle >= currentOffset && angle <= currentOffset + sweep) {
+                    if (angle >= currentOffset &&
+                        angle <= currentOffset + sweep) {
                       hitId = slice.id;
                       break;
                     }
@@ -117,14 +124,17 @@ class _InteractiveScreenTimeDonutState extends State<InteractiveScreenTimeDonut>
                 },
                 child: GestureDetector(
                   onTap: () {
-                    widget.onSelected?.call(activeId == widget.selectedId ? null : activeId);
+                    widget.onSelected
+                        ?.call(activeId == widget.selectedId ? null : activeId);
                   },
                   child: CustomPaint(
                     size: const Size(220, 220),
                     painter: _DonutChartPainter(
                       slices: widget.slices,
                       activeId: activeId,
-                      trackColor: isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0),
+                      trackColor: isDark
+                          ? const Color(0xFF1E293B)
+                          : const Color(0xFFE2E8F0),
                     ),
                   ),
                 ),
@@ -143,7 +153,9 @@ class _InteractiveScreenTimeDonutState extends State<InteractiveScreenTimeDonut>
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 1.1,
-                          color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                          color: isDark
+                              ? Colors.grey.shade400
+                              : Colors.grey.shade600,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -189,20 +201,26 @@ class _InteractiveScreenTimeDonutState extends State<InteractiveScreenTimeDonut>
               final isSelected = activeId == slice.id;
               return InkWell(
                 onTap: () {
-                  final newSel = widget.selectedId == slice.id ? null : slice.id;
+                  final newSel =
+                      widget.selectedId == slice.id ? null : slice.id;
                   widget.onSelected?.call(newSel);
                 },
                 borderRadius: BorderRadius.circular(999),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
                     color: isSelected
                         ? theme.colorScheme.primary.withValues(alpha: 0.15)
-                        : (isDark ? const Color(0xFF1E293B).withValues(alpha: 0.6) : Colors.grey.shade100),
+                        : (isDark
+                            ? const Color(0xFF1E293B).withValues(alpha: 0.6)
+                            : Colors.grey.shade100),
                     borderRadius: BorderRadius.circular(999),
                     border: Border.all(
-                      color: isSelected ? theme.colorScheme.primary : Colors.transparent,
+                      color: isSelected
+                          ? theme.colorScheme.primary
+                          : Colors.transparent,
                       width: 1,
                     ),
                   ),
@@ -232,7 +250,9 @@ class _InteractiveScreenTimeDonutState extends State<InteractiveScreenTimeDonut>
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w500,
-                          color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                          color: isDark
+                              ? Colors.grey.shade400
+                              : Colors.grey.shade600,
                         ),
                       ),
                     ],
@@ -279,7 +299,8 @@ class _DonutChartPainter extends CustomPainter {
     const gapAngle = 0.05; // Gap between segments in radians
 
     for (final slice in slices) {
-      final sweepAngle = max(0.02, slice.ratio * 2 * pi - (slices.length > 1 ? gapAngle : 0));
+      final sweepAngle =
+          max(0.02, slice.ratio * 2 * pi - (slices.length > 1 ? gapAngle : 0));
       final isActive = slice.id == activeId;
 
       final slicePaint = Paint()

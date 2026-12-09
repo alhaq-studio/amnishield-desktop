@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:file_picker/file_picker.dart';
 import '../../services/app_discovery_service.dart';
 import '../../services/system_apps_filter.dart';
@@ -97,7 +97,8 @@ class _AppBlockerTabState extends State<AppBlockerTab> {
   @override
   Widget build(BuildContext context) {
     final isBannedTab = _selectedViewIndex == 0;
-    final currentList = isBannedTab ? widget.blockedApps : widget.customWhitelist;
+    final currentList =
+        isBannedTab ? widget.blockedApps : widget.customWhitelist;
 
     final filteredApps = currentList.where((app) {
       if (_searchFilter.isEmpty) return true;
@@ -117,7 +118,9 @@ class _AppBlockerTabState extends State<AppBlockerTab> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      isBannedTab ? 'Banned Applications' : 'Allowed Applications (Whitelist)',
+                      isBannedTab
+                          ? 'Banned Applications'
+                          : 'Allowed Applications (Whitelist)',
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
@@ -173,7 +176,8 @@ class _AppBlockerTabState extends State<AppBlockerTab> {
                         ? 'e.g. discord, chrome, steam'
                         : 'e.g. ollama, docker, my_utility',
                     prefixIcon: const Icon(Icons.edit_outlined),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12)),
                   ),
                   onSubmitted: (val) {
                     if (val.trim().isNotEmpty) {
@@ -205,8 +209,10 @@ class _AppBlockerTabState extends State<AppBlockerTab> {
                       ? Theme.of(context).colorScheme.primary
                       : Colors.green.shade700,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
                 ),
               ),
               const SizedBox(width: 12),
@@ -215,22 +221,30 @@ class _AppBlockerTabState extends State<AppBlockerTab> {
                 icon: const Icon(Icons.apps),
                 label: const Text('App Selector'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
+                  backgroundColor:
+                      Theme.of(context).colorScheme.secondaryContainer,
                   foregroundColor: Theme.of(context).colorScheme.onSurface,
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
                 ),
               ),
               const SizedBox(width: 12),
               OutlinedButton.icon(
                 onPressed: _pickExeFile,
                 icon: const Icon(Icons.folder_open),
-                label: Text((!kIsWeb && Platform.isWindows) ? 'Browse .exe' : 'Browse App'),
+                label: Text((!kIsWeb && Platform.isWindows)
+                    ? 'Browse .exe'
+                    : 'Browse App'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: Theme.of(context).colorScheme.primary,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                  side: BorderSide(color: Theme.of(context).colorScheme.primary),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  side:
+                      BorderSide(color: Theme.of(context).colorScheme.primary),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
                 ),
               ),
             ],
@@ -245,7 +259,8 @@ class _AppBlockerTabState extends State<AppBlockerTab> {
               child: TextField(
                 controller: _searchFilterController,
                 decoration: InputDecoration(
-                  hintText: 'Search ${isBannedTab ? "banned" : "allowed"} apps list (${currentList.length})...',
+                  hintText:
+                      'Search ${isBannedTab ? "banned" : "allowed"} apps list (${currentList.length})...',
                   prefixIcon: const Icon(Icons.search),
                   suffixIcon: _searchFilter.isNotEmpty
                       ? IconButton(
@@ -254,8 +269,10 @@ class _AppBlockerTabState extends State<AppBlockerTab> {
                         )
                       : null,
                   isDense: true,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12)),
                 ),
               ),
             ),
@@ -268,7 +285,9 @@ class _AppBlockerTabState extends State<AppBlockerTab> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
-                          isBannedTab ? Icons.app_blocking_outlined : Icons.verified_user_outlined,
+                          isBannedTab
+                              ? Icons.app_blocking_outlined
+                              : Icons.verified_user_outlined,
                           size: 48,
                           color: Colors.grey,
                         ),
@@ -284,13 +303,15 @@ class _AppBlockerTabState extends State<AppBlockerTab> {
                           isBannedTab
                               ? 'Click "App Selector" above to choose apps to block.'
                               : 'Click "App Selector" or "Add Exception" to whitelist trusted apps.',
-                          style: const TextStyle(color: Colors.grey, fontSize: 13),
+                          style:
+                              const TextStyle(color: Colors.grey, fontSize: 13),
                         ),
                       ],
                     ),
                   )
                 : filteredApps.isEmpty
-                    ? const Center(child: Text('No matching applications found.'))
+                    ? const Center(
+                        child: Text('No matching applications found.'))
                     : ListView.builder(
                         itemCount: filteredApps.length,
                         itemBuilder: (context, index) {
@@ -304,16 +325,23 @@ class _AppBlockerTabState extends State<AppBlockerTab> {
                                 displayName: appName,
                                 isWhitelisted: !isBannedTab,
                               ),
-                              title: Text(app, style: const TextStyle(fontWeight: FontWeight.bold)),
+                              title: Text(app,
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.bold)),
                               subtitle: Text(
-                                isBannedTab ? 'Banned Execution' : 'Trusted Exception (Allowed)',
+                                isBannedTab
+                                    ? 'Banned Execution'
+                                    : 'Trusted Exception (Allowed)',
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: isBannedTab ? Colors.red : Colors.green.shade700,
+                                  color: isBannedTab
+                                      ? Colors.red
+                                      : Colors.green.shade700,
                                 ),
                               ),
                               trailing: IconButton(
-                                icon: const Icon(Icons.delete_outline, color: Colors.red),
+                                icon: const Icon(Icons.delete_outline,
+                                    color: Colors.red),
                                 onPressed: () {
                                   if (isBannedTab) {
                                     widget.onRemoveApp(app);
@@ -350,7 +378,8 @@ class _AppPickerModalDialog extends StatefulWidget {
   State<_AppPickerModalDialog> createState() => _AppPickerModalDialogState();
 }
 
-class _AppPickerModalDialogState extends State<_AppPickerModalDialog> with SingleTickerProviderStateMixin {
+class _AppPickerModalDialogState extends State<_AppPickerModalDialog>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
   final TextEditingController _filterController = TextEditingController();
 
@@ -420,7 +449,9 @@ class _AppPickerModalDialogState extends State<_AppPickerModalDialog> with Singl
               children: [
                 Icon(Icons.apps_outage, size: 28),
                 SizedBox(width: 12),
-                Text('Application Selector', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+                Text('Application Selector',
+                    style:
+                        TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
               ],
             ),
             const SizedBox(height: 16),
@@ -431,7 +462,8 @@ class _AppPickerModalDialogState extends State<_AppPickerModalDialog> with Singl
                 hintText: 'Search installed or running applications...',
                 prefixIcon: const Icon(Icons.search),
                 isDense: true,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                border:
+                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
             ),
             const SizedBox(height: 12),
@@ -491,7 +523,9 @@ class _AppPickerModalDialogState extends State<_AppPickerModalDialog> with Singl
       return const Center(child: CircularProgressIndicator());
     }
     if (items.isEmpty) {
-      return Center(child: Text(emptyMessage, style: const TextStyle(color: Colors.grey)));
+      return Center(
+          child:
+              Text(emptyMessage, style: const TextStyle(color: Colors.grey)));
     }
 
     return ListView.builder(
@@ -499,8 +533,10 @@ class _AppPickerModalDialogState extends State<_AppPickerModalDialog> with Singl
       itemBuilder: (context, index) {
         final item = items[index];
         final normItem = SystemAppsFilter.normalizeName(item.executable);
-        final isBanned = widget.blockedApps.any((b) => SystemAppsFilter.normalizeName(b) == normItem);
-        final isWhitelisted = widget.customWhitelist.any((w) => SystemAppsFilter.normalizeName(w) == normItem);
+        final isBanned = widget.blockedApps
+            .any((b) => SystemAppsFilter.normalizeName(b) == normItem);
+        final isWhitelisted = widget.customWhitelist
+            .any((w) => SystemAppsFilter.normalizeName(w) == normItem);
 
         return ListTile(
           leading: AppIconWidget(
@@ -509,14 +545,17 @@ class _AppPickerModalDialogState extends State<_AppPickerModalDialog> with Singl
             path: item.path,
             isWhitelisted: isWhitelisted,
           ),
-          title: Text(item.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-          subtitle: Text(item.executable, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+          title: Text(item.name,
+              style: const TextStyle(fontWeight: FontWeight.w600)),
+          subtitle: Text(item.executable,
+              style: const TextStyle(fontSize: 12, color: Colors.grey)),
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (isWhitelisted)
                 const Chip(
-                  label: Text('Whitelisted', style: TextStyle(fontSize: 11, color: Colors.white)),
+                  label: Text('Whitelisted',
+                      style: TextStyle(fontSize: 11, color: Colors.white)),
                   backgroundColor: Colors.green,
                   side: BorderSide.none,
                 )
@@ -526,17 +565,21 @@ class _AppPickerModalDialogState extends State<_AppPickerModalDialog> with Singl
                     widget.onSelectWhitelistApp(item.executable);
                     setState(() {});
                   },
-                  icon: const Icon(Icons.shield_outlined, size: 14, color: Colors.green),
-                  label: const Text('Allow', style: TextStyle(fontSize: 12, color: Colors.green)),
+                  icon: const Icon(Icons.shield_outlined,
+                      size: 14, color: Colors.green),
+                  label: const Text('Allow',
+                      style: TextStyle(fontSize: 12, color: Colors.green)),
                   style: OutlinedButton.styleFrom(
                     side: const BorderSide(color: Colors.green),
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   ),
                 ),
               const SizedBox(width: 8),
               if (isBanned)
                 const Chip(
-                  label: Text('Banned', style: TextStyle(fontSize: 11, color: Colors.white)),
+                  label: Text('Banned',
+                      style: TextStyle(fontSize: 11, color: Colors.white)),
                   backgroundColor: Colors.red,
                   side: BorderSide.none,
                 )
@@ -551,7 +594,8 @@ class _AppPickerModalDialogState extends State<_AppPickerModalDialog> with Singl
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.red.shade700,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   ),
                 ),
             ],

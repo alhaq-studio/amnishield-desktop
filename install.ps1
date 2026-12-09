@@ -59,7 +59,7 @@ Write-Host "Starting AmnShield Guardian service..." -ForegroundColor Yellow
 Start-Service $serviceName
 Write-Host "Service started successfully!" -ForegroundColor Green
 
-# 7. Create a default config.json if not exists
+# 7. Create a default config.json and enforcement.json if not exists
 $configPath = Join-Path $installDir "config.json"
 if (-not (Test-Path $configPath)) {
     $defaultConfig = @{
@@ -71,18 +71,69 @@ if (-not (Test-Path $configPath)) {
     Write-Host "Initialized default config.json" -ForegroundColor Green
 }
 
-# 8. Register Browser Extension Policies (Chrome & Edge)
+$enforcementPath = Join-Path $installDir "enforcement.json"
+if (-not (Test-Path $enforcementPath)) {
+    $defaultEnforcement = @{
+        extension_enforced = $true
+    } | ConvertTo-Json
+    [IO.File]::WriteAllText($enforcementPath, $defaultEnforcement)
+    Write-Host "Initialized default enforcement.json" -ForegroundColor Green
+}
+
+# 8. Register Browser Extension Policies (Chrome & Edge via ExtensionSettings)
 try {
     Write-Host "Configuring Chrome & Edge browser extension policy..." -ForegroundColor Yellow
-    $chromePolicyPath = "HKLM:\SOFTWARE\Policies\Google\Chrome\ExtensionInstallForcelist"
-    $edgePolicyPath = "HKLM:\SOFTWARE\Policies\Microsoft\Edge\ExtensionInstallForcelist"
+    Add-Type -AssemblyName System.Web.Extensions
+    $ser = New-Object System.Web.Script.Serialization.JavaScriptSerializer
 
-    if (-not (Test-Path $chromePolicyPath)) { New-Item -Path $chromePolicyPath -Force | Out-Null }
-    if (-not (Test-Path $edgePolicyPath)) { New-Item -Path $edgePolicyPath -Force | Out-Null }
+    $chromeId = "llbdoeiphjhnjlohogddiignodbmlomo"
+    $chromeUrl = "https://clients2.google.com/service/update2/crx"
+    $edgeId = "efdpcgkjbapgkncdgnimpeddblnhbaac"
+    $edgeUrl = "https://edge.microsoft.com/extensionwebstorebase/v1/crx"
 
-    Set-ItemProperty -Path $chromePolicyPath -Name "1" -Value "llbdoeiphjhnjlohogddiignodbmlomo;https://clients2.google.com/service/update2/crx" -Force
-    Set-ItemProperty -Path $edgePolicyPath -Name "1" -Value "llbdoeiphjhnjlohogddiignodbmlomo;https://clients2.google.com/service/update2/crx" -Force
-    Write-Host "Registered Chrome & Edge extension force-install policies!" -ForegroundColor Green
+    $targets = @(
+        @{ Path = "HKLM:\SOFTWARE\Policies\Google\Chrome"; ExtId = $chromeId; UpdateUrl = $chromeUrl; RemoveIds = @() },
+        @{ Path = "HKLM:\SOFTWARE\Policies\Microsoft\Edge"; ExtId = $edgeId; UpdateUrl = $edgeUrl; RemoveIds = @($chromeId) }
+    )
+
+    foreach ($t in $targets) {
+        $flPath = "$($t.Path)\ExtensionInstallForcelist"
+        if (Test-Path $flPath) {
+            $props = Get-ItemProperty -Path $flPath -ErrorAction SilentlyContinue
+            if ($props) {
+                foreach ($p in $props.PSObject.Properties) {
+                    if ($p.Name -notlike "PS*" -and $p.Value -is [string]) {
+                        if ($p.Value.StartsWith("$chromeId;", [System.StringComparison]::OrdinalIgnoreCase) -or
+                            $p.Value.StartsWith("$edgeId;", [System.StringComparison]::OrdinalIgnoreCase)) {
+                            Remove-ItemProperty -Path $flPath -Name $p.Name -ErrorAction SilentlyContinue
+                        }
+                    }
+                }
+            }
+        }
+
+        if (-not (Test-Path $t.Path)) { New-Item -Path $t.Path -Force | Out-Null }
+        $map = @{}
+        $existing = (Get-ItemProperty -Path $t.Path -Name "ExtensionSettings" -ErrorAction SilentlyContinue).ExtensionSettings
+        if ($existing) {
+            try {
+                $parsed = $ser.DeserializeObject($existing)
+                if ($parsed -is [System.Collections.IDictionary]) {
+                    foreach ($k in $parsed.Keys) { $map[$k] = $parsed[$k] }
+                }
+            } catch {}
+        }
+        foreach ($rid in $t.RemoveIds) {
+            if ($map.ContainsKey($rid)) { $map.Remove($rid) | Out-Null }
+        }
+        $map[$t.ExtId] = @{
+            installation_mode = "force_installed"
+            update_url = $t.UpdateUrl
+            toolbar_pin = "force_pinned"
+        }
+        Set-ItemProperty -Path $t.Path -Name "ExtensionSettings" -Value ($ser.Serialize($map)) -Type String -Force
+    }
+    Write-Host "Registered Chrome & Edge ExtensionSettings force-install policies!" -ForegroundColor Green
 } catch {
     Write-Host "Warning: Failed to set browser extension policies. Extension can still be added manually." -ForegroundColor Yellow
 }

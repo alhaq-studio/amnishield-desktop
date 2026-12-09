@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../services/config_syncer.dart';
 import '../../services/system_apps_filter.dart';
 import '../../theme/app_theme.dart';
@@ -77,7 +77,9 @@ class _SecurityTabWidgetState extends State<SecurityTabWidget> {
     if (mounted) {
       setState(() {
         _hasPasswordSet = newText.isNotEmpty;
-        _message = newText.isEmpty ? 'Passcode removed.' : 'Passcode updated successfully.';
+        _message = newText.isEmpty
+            ? 'Passcode removed.'
+            : 'Passcode updated successfully.';
         _messageColor = Colors.green;
         _oldPasswordController.clear();
         _newPasswordController.clear();
@@ -86,10 +88,12 @@ class _SecurityTabWidgetState extends State<SecurityTabWidget> {
   }
 
   Future<void> _addCustomWhitelistItem() async {
-    String item = SystemAppsFilter.formatForPlatform(_customWhitelistController.text);
+    String item =
+        SystemAppsFilter.formatForPlatform(_customWhitelistController.text);
     if (item.isNotEmpty) {
       final norm = SystemAppsFilter.normalizeName(item);
-      if (!_customWhitelist.any((e) => SystemAppsFilter.normalizeName(e) == norm)) {
+      if (!_customWhitelist
+          .any((e) => SystemAppsFilter.normalizeName(e) == norm)) {
         setState(() {
           _customWhitelist.add(item);
           _customWhitelistController.clear();
@@ -147,13 +151,17 @@ class _SecurityTabWidgetState extends State<SecurityTabWidget> {
                     controller: _newPasswordController,
                     obscureText: true,
                     decoration: InputDecoration(
-                      labelText: !_hasPasswordSet ? 'Set Master Passcode' : 'New Passcode (Leave blank to remove)',
+                      labelText: !_hasPasswordSet
+                          ? 'Set Master Passcode'
+                          : 'New Passcode (Leave blank to remove)',
                       border: const OutlineInputBorder(),
                     ),
                   ),
                   if (_message.isNotEmpty) ...[
                     const SizedBox(height: 16),
-                    Text(_message, style: TextStyle(color: _messageColor, fontWeight: FontWeight.bold)),
+                    Text(_message,
+                        style: TextStyle(
+                            color: _messageColor, fontWeight: FontWeight.bold)),
                   ],
                   const SizedBox(height: 24),
                   SizedBox(
@@ -163,9 +171,12 @@ class _SecurityTabWidgetState extends State<SecurityTabWidget> {
                       onPressed: _changePassword,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Theme.of(context).colorScheme.primary,
-                        foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                        foregroundColor:
+                            Theme.of(context).colorScheme.onPrimary,
                       ),
-                      child: Text(!_hasPasswordSet ? 'SET PASSCODE' : 'UPDATE PASSCODE'),
+                      child: Text(!_hasPasswordSet
+                          ? 'SET PASSCODE'
+                          : 'UPDATE PASSCODE'),
                     ),
                   )
                 ],
@@ -177,7 +188,8 @@ class _SecurityTabWidgetState extends State<SecurityTabWidget> {
             // Focus Block Overlay Settings Section
             Row(
               children: [
-                Icon(Icons.style_outlined, color: Theme.of(context).colorScheme.primary),
+                Icon(Icons.style_outlined,
+                    color: Theme.of(context).colorScheme.primary),
                 const SizedBox(width: 10),
                 Text(
                   'Focus Block Overlay & Warning Screen',
@@ -198,8 +210,10 @@ class _SecurityTabWidgetState extends State<SecurityTabWidget> {
 
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Show Motivational Focus Warning Overlay', style: TextStyle(fontWeight: FontWeight.bold)),
-              subtitle: const Text('Displays a motivational quote, restriction notice, and passcode unlock prompt.'),
+              title: const Text('Show Motivational Focus Warning Overlay',
+                  style: TextStyle(fontWeight: FontWeight.bold)),
+              subtitle: const Text(
+                  'Displays a motivational quote, restriction notice, and passcode unlock prompt.'),
               value: _showBlockOverlay,
               onChanged: (val) async {
                 setState(() {
@@ -214,7 +228,8 @@ class _SecurityTabWidgetState extends State<SecurityTabWidget> {
             // Allowed Applications & Whitelist Section
             Row(
               children: [
-                Icon(Icons.verified_user_outlined, color: Theme.of(context).colorScheme.primary),
+                Icon(Icons.verified_user_outlined,
+                    color: Theme.of(context).colorScheme.primary),
                 const SizedBox(width: 10),
                 Text(
                   'Allowed Applications & Trusted Whitelist',
@@ -242,7 +257,8 @@ class _SecurityTabWidgetState extends State<SecurityTabWidget> {
                     decoration: InputDecoration(
                       hintText: 'e.g. rg.exe, python, my_server',
                       prefixIcon: const Icon(Icons.code),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12)),
                     ),
                     onSubmitted: (_) => _addCustomWhitelistItem(),
                   ),
@@ -255,8 +271,10 @@ class _SecurityTabWidgetState extends State<SecurityTabWidget> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Theme.of(context).colorScheme.primary,
                     foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20, vertical: 16),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
                   ),
                 ),
               ],
@@ -277,7 +295,9 @@ class _SecurityTabWidgetState extends State<SecurityTabWidget> {
                       isWhitelisted: true,
                       size: 20,
                     ),
-                    label: Text(item, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                    label: Text(item,
+                        style: const TextStyle(
+                            fontWeight: FontWeight.bold, fontSize: 12)),
                     onDeleted: () => _removeCustomWhitelistItem(item),
                     deleteIconColor: Colors.red,
                   );
@@ -309,9 +329,20 @@ class _SecurityTabWidgetState extends State<SecurityTabWidget> {
                   spacing: 16,
                   runSpacing: 16,
                   children: [
-                    _buildThemeOption(context, 'sunset', 'Sunset Glow (Terracotta)', const Color(0xFFA45833), currentTheme),
-                    _buildThemeOption(context, 'emerald', 'Emerald Calm (Sage)', const Color(0xFF3C7A67), currentTheme),
-                    _buildThemeOption(context, 'cosmic', 'Cosmic Night (Violet)', const Color(0xFFC8B8FF), currentTheme),
+                    _buildThemeOption(
+                        context,
+                        'sunset',
+                        'Sunset Glow (Terracotta)',
+                        const Color(0xFFA45833),
+                        currentTheme),
+                    _buildThemeOption(context, 'emerald', 'Emerald Calm (Sage)',
+                        const Color(0xFF3C7A67), currentTheme),
+                    _buildThemeOption(
+                        context,
+                        'cosmic',
+                        'Cosmic Night (Violet)',
+                        const Color(0xFFC8B8FF),
+                        currentTheme),
                   ],
                 );
               },
@@ -339,7 +370,8 @@ class _SecurityTabWidgetState extends State<SecurityTabWidget> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: isSelected ? color.withValues(alpha: 0.15) : Colors.transparent,
+          color:
+              isSelected ? color.withValues(alpha: 0.15) : Colors.transparent,
           border: Border.all(
             color: isSelected ? color : Colors.grey.shade400,
             width: isSelected ? 2 : 1,
@@ -362,7 +394,9 @@ class _SecurityTabWidgetState extends State<SecurityTabWidget> {
               label,
               style: TextStyle(
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                color: isSelected ? Theme.of(context).colorScheme.primary : Colors.grey.shade600,
+                color: isSelected
+                    ? Theme.of(context).colorScheme.primary
+                    : Colors.grey.shade600,
               ),
             ),
           ],

@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:amnshield_flutter/services/config_syncer.dart';
@@ -6,8 +8,21 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('ConfigSyncer Cross-Platform Tests', () {
-    setUp(() {
+    late Directory tempDir;
+    late String tempConfigPath;
+
+    setUp(() async {
       SharedPreferences.setMockInitialValues({});
+      tempDir = await Directory.systemTemp.createTemp('amnishield_config_test_');
+      tempConfigPath = '${tempDir.path}/config.json';
+      ConfigSyncer.windowsConfigPathOverride = tempConfigPath;
+    });
+
+    tearDown(() async {
+      ConfigSyncer.windowsConfigPathOverride = null;
+      if (await tempDir.exists()) {
+        await tempDir.delete(recursive: true);
+      }
     });
 
     test('loadLocalConfig returns default settings', () async {
@@ -23,7 +38,7 @@ void main() {
       expect(config['app_blocker_enabled'], isTrue);
       expect(config['web_filter_enabled'], isTrue);
       expect(config['usage_tracker_enabled'], isTrue);
-      expect(config['adult_pack_active'], isFalse);
+      expect(config['adult_pack_active'], isTrue);
       expect(config['social_pack_active'], isFalse);
       expect(config['sync_rules_enabled'], isTrue);
     });
@@ -44,6 +59,49 @@ void main() {
       expect(config['focus_mode_active'], isTrue);
       expect(config['adult_pack_active'], isTrue);
       expect(config['social_pack_active'], isFalse);
+    });
+
+    test('disabling social pack and removing custom domains leaves zero trace in config.json', () async {
+      // Enable social pack + custom domains
+      await ConfigSyncer.syncConfig(
+        customDomains: ['custom-distraction.example', 'another-site.example'],
+        focusModeActive: true,
+        adultPackActive: false,
+        socialPackActive: true,
+      );
+
+      var diskJson = jsonDecode(await File(tempConfigPath).readAsString()) as Map<String, dynamic>;
+      var diskDomains = List<String>.from(diskJson['banned_domains'] as List);
+      expect(diskDomains, containsAll(['facebook.com', 'instagram.com', 'custom-distraction.example', 'another-site.example']));
+      expect(diskJson['social_pack_active'], isTrue);
+
+      // Turn off social pack and remove one custom domain
+      await ConfigSyncer.syncConfig(
+        customDomains: ['another-site.example'],
+        focusModeActive: true,
+        adultPackActive: false,
+        socialPackActive: false,
+      );
+
+      diskJson = jsonDecode(await File(tempConfigPath).readAsString()) as Map<String, dynamic>;
+      diskDomains = List<String>.from(diskJson['banned_domains'] as List);
+      expect(diskDomains, isNot(contains('facebook.com')));
+      expect(diskDomains, isNot(contains('instagram.com')));
+      expect(diskDomains, isNot(contains('custom-distraction.example')));
+      expect(diskDomains, equals(['another-site.example']));
+      expect(diskJson['social_pack_active'], isFalse);
+
+      // Clear remaining custom domains
+      await ConfigSyncer.syncConfig(
+        customDomains: const [],
+        focusModeActive: true,
+        adultPackActive: false,
+        socialPackActive: false,
+      );
+
+      diskJson = jsonDecode(await File(tempConfigPath).readAsString()) as Map<String, dynamic>;
+      expect(diskJson['banned_domains'], isEmpty);
+      expect(diskJson['custom_domains'], isEmpty);
     });
 
     test('saveEngineToggles updates engine settings', () async {

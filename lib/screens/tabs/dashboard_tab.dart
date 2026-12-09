@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../services/app_usage_service.dart';
 import '../../widgets/app_icon_widget.dart';
 
@@ -106,7 +106,9 @@ class _DashboardTabState extends State<DashboardTab> {
     final minutes = twoDigits(duration.inMinutes.remainder(60));
     final seconds = twoDigits(duration.inSeconds.remainder(60));
     final hours = duration.inHours;
-    return hours > 0 ? '${twoDigits(hours)}:$minutes:$seconds' : '$minutes:$seconds';
+    return hours > 0
+        ? '${twoDigits(hours)}:$minutes:$seconds'
+        : '$minutes:$seconds';
   }
 
   String _formatSeconds(int seconds) {
@@ -132,15 +134,22 @@ class _DashboardTabState extends State<DashboardTab> {
             // Guardian Main Status Card
             Card(
               elevation: 3,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20)),
               child: Container(
                 padding: const EdgeInsets.all(24.0),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(20),
                   gradient: LinearGradient(
                     colors: widget.isBlockerActive
-                        ? [theme.colorScheme.primary.withValues(alpha: 0.12), Colors.transparent]
-                        : [Colors.amber.withValues(alpha: 0.12), Colors.transparent],
+                        ? [
+                            theme.colorScheme.primary.withValues(alpha: 0.12),
+                            Colors.transparent
+                          ]
+                        : [
+                            Colors.amber.withValues(alpha: 0.12),
+                            Colors.transparent
+                          ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -156,9 +165,13 @@ class _DashboardTabState extends State<DashboardTab> {
                             : Colors.amber.withValues(alpha: 0.15),
                       ),
                       child: Icon(
-                        widget.isBlockerActive ? Icons.verified_user : Icons.gpp_maybe,
+                        widget.isBlockerActive
+                            ? Icons.verified_user
+                            : Icons.gpp_maybe,
                         size: 48,
-                        color: widget.isBlockerActive ? Colors.green.shade700 : Colors.amber.shade800,
+                        color: widget.isBlockerActive
+                            ? Colors.green.shade700
+                            : Colors.amber.shade800,
                       ),
                     ),
                     const SizedBox(width: 24),
@@ -170,19 +183,22 @@ class _DashboardTabState extends State<DashboardTab> {
                             widget.isBlockerActive
                                 ? 'Guardian Protection Active'
                                 : 'Protection Temporarily Paused',
-                            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                            style: const TextStyle(
+                                fontSize: 20, fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 6),
                           Text(
                             widget.isBlockerActive
                                 ? 'Real-time interceptor guarding ${widget.blockedAppsCount} apps and ${widget.blockedDomainsCount} web domains.'
                                 : 'Enable the protection master switch to resume process blocking and web filtering.',
-                            style: const TextStyle(color: Colors.grey, fontSize: 13),
+                            style: const TextStyle(
+                                color: Colors.grey, fontSize: 13),
                           ),
                           const SizedBox(height: 10),
                           Row(
                             children: [
-                              Icon(Icons.hub_outlined, size: 14, color: theme.colorScheme.primary),
+                              Icon(Icons.hub_outlined,
+                                  size: 14, color: theme.colorScheme.primary),
                               const SizedBox(width: 6),
                               Text(
                                 'Extension Sync API Active (Port 48192)',
@@ -218,7 +234,8 @@ class _DashboardTabState extends State<DashboardTab> {
               Card(
                 elevation: 4,
                 color: theme.colorScheme.primary,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20)),
                 child: Padding(
                   padding: const EdgeInsets.all(24.0),
                   child: Row(
@@ -309,7 +326,9 @@ class _DashboardTabState extends State<DashboardTab> {
                     context,
                     title: 'Web Filter',
                     value: '${widget.blockedDomainsCount}',
-                    subtitle: widget.adultBlockActive ? 'Adult Filter ON' : 'Web Protection Active',
+                    subtitle: widget.adultBlockActive
+                        ? 'Adult Filter ON'
+                        : 'Web Protection Active',
                     icon: Icons.language,
                     color: theme.colorScheme.primary,
                     onTap: () => widget.onNavigateTab(2),
@@ -325,7 +344,8 @@ class _DashboardTabState extends State<DashboardTab> {
               opacity: widget.isUsageTrackerEnabled ? 1.0 : 0.45,
               child: Card(
                 elevation: 2,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20)),
                 child: Padding(
                   padding: const EdgeInsets.all(20.0),
                   child: Column(
@@ -338,7 +358,9 @@ class _DashboardTabState extends State<DashboardTab> {
                               children: [
                                 Icon(
                                   Icons.bar_chart,
-                                  color: widget.isUsageTrackerEnabled ? Colors.purple : Colors.grey,
+                                  color: widget.isUsageTrackerEnabled
+                                      ? Colors.purple
+                                      : Colors.grey,
                                 ),
                                 const SizedBox(width: 10),
                                 Flexible(
@@ -347,7 +369,9 @@ class _DashboardTabState extends State<DashboardTab> {
                                     style: TextStyle(
                                       fontSize: 18,
                                       fontWeight: FontWeight.bold,
-                                      color: widget.isUsageTrackerEnabled ? theme.colorScheme.primary : Colors.grey,
+                                      color: widget.isUsageTrackerEnabled
+                                          ? theme.colorScheme.primary
+                                          : Colors.grey,
                                     ),
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -355,7 +379,11 @@ class _DashboardTabState extends State<DashboardTab> {
                                 const SizedBox(width: 12),
                                 if (!widget.isUsageTrackerEnabled)
                                   const Chip(
-                                    label: Text('TRACKER PAUSED', style: TextStyle(fontSize: 10, color: Colors.white, fontWeight: FontWeight.bold)),
+                                    label: Text('TRACKER PAUSED',
+                                        style: TextStyle(
+                                            fontSize: 10,
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.bold)),
                                     backgroundColor: Colors.grey,
                                     side: BorderSide.none,
                                     visualDensity: VisualDensity.compact,
@@ -373,7 +401,8 @@ class _DashboardTabState extends State<DashboardTab> {
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.purple.shade700,
                               foregroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10)),
                             ),
                           ),
                         ],
@@ -393,18 +422,36 @@ class _DashboardTabState extends State<DashboardTab> {
                                 child: Row(
                                   children: [
                                     if (topApp != null)
-                                      AppIconWidget(executable: topApp.key, displayName: topApp.key)
+                                      AppIconWidget(
+                                          executable: topApp.key,
+                                          displayName: topApp.key)
                                     else
-                                      const Icon(Icons.apps, size: 32, color: Colors.purple),
+                                      const Icon(Icons.apps,
+                                          size: 32, color: Colors.purple),
                                     const SizedBox(width: 12),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
-                                          const Text('Top Used App', style: TextStyle(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.bold)),
+                                          const Text('Top Used App',
+                                              style: TextStyle(
+                                                  fontSize: 11,
+                                                  color: Colors.grey,
+                                                  fontWeight: FontWeight.bold)),
                                           const SizedBox(height: 2),
-                                          Text(topApp?.key ?? 'None yet', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                                          Text(topApp != null ? _formatSeconds(topApp.value) : '0m', style: const TextStyle(fontSize: 12, color: Colors.purple, fontWeight: FontWeight.bold)),
+                                          Text(topApp?.key ?? 'None yet',
+                                              style: const TextStyle(
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 14)),
+                                          Text(
+                                              topApp != null
+                                                  ? _formatSeconds(topApp.value)
+                                                  : '0m',
+                                              style: const TextStyle(
+                                                  fontSize: 12,
+                                                  color: Colors.purple,
+                                                  fontWeight: FontWeight.bold)),
                                         ],
                                       ),
                                     ),
@@ -418,21 +465,39 @@ class _DashboardTabState extends State<DashboardTab> {
                               child: Container(
                                 padding: const EdgeInsets.all(14),
                                 decoration: BoxDecoration(
-                                  color: theme.colorScheme.primary.withValues(alpha: 0.08),
+                                  color: theme.colorScheme.primary
+                                      .withValues(alpha: 0.08),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Row(
                                   children: [
-                                    const Icon(Icons.language, size: 32, color: Colors.blue),
+                                    const Icon(Icons.language,
+                                        size: 32, color: Colors.blue),
                                     const SizedBox(width: 12),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
-                                          const Text('Top Visited Site', style: TextStyle(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.bold)),
+                                          const Text('Top Visited Site',
+                                              style: TextStyle(
+                                                  fontSize: 11,
+                                                  color: Colors.grey,
+                                                  fontWeight: FontWeight.bold)),
                                           const SizedBox(height: 2),
-                                          Text(topWeb?.key ?? 'None yet', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                                          Text(topWeb != null ? _formatSeconds(topWeb.value) : '0m', style: TextStyle(fontSize: 12, color: theme.colorScheme.primary, fontWeight: FontWeight.bold)),
+                                          Text(topWeb?.key ?? 'None yet',
+                                              style: const TextStyle(
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 14)),
+                                          Text(
+                                              topWeb != null
+                                                  ? _formatSeconds(topWeb.value)
+                                                  : '0m',
+                                              style: TextStyle(
+                                                  fontSize: 12,
+                                                  color:
+                                                      theme.colorScheme.primary,
+                                                  fontWeight: FontWeight.bold)),
                                         ],
                                       ),
                                     ),
@@ -481,43 +546,52 @@ class _DashboardTabState extends State<DashboardTab> {
                 _buildActionCard(
                   context,
                   title: '25-Min Pomodoro',
-                  description: 'High-intensity 25-minute focus sprint with app lockdown.',
+                  description:
+                      'High-intensity 25-minute focus sprint with app lockdown.',
                   icon: Icons.timer,
                   color: Colors.orange.shade700,
                   buttonText: 'Start 25m Sprint',
-                  onTap: () => _startFocusTimer('25-Min Pomodoro Sprint', const Duration(minutes: 25)),
+                  onTap: () => _startFocusTimer(
+                      '25-Min Pomodoro Sprint', const Duration(minutes: 25)),
                 ),
                 _buildActionCard(
                   context,
                   title: 'Deep Focus (1 Hour)',
-                  description: 'Block all social networks, adult domains, and distraction apps.',
+                  description:
+                      'Block all social networks, adult domains, and distraction apps.',
                   icon: Icons.psychology,
                   color: theme.colorScheme.primary,
                   buttonText: 'Start 1h Focus',
-                  onTap: () => _startFocusTimer('Deep Focus Sprint', const Duration(hours: 1)),
+                  onTap: () => _startFocusTimer(
+                      'Deep Focus Sprint', const Duration(hours: 1)),
                 ),
                 _buildActionCard(
                   context,
                   title: 'Deen Mode',
-                  description: 'Enforce full web filter packs and whitelist-only app execution.',
+                  description:
+                      'Enforce full web filter packs and whitelist-only app execution.',
                   icon: Icons.brightness_high,
                   color: Colors.teal.shade700,
                   buttonText: 'Activate Deen Mode',
                   onTap: () {
                     widget.onActivatePreset('Deen Mode', null);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Deen Mode Activated: Full Web Filter & Strict Whitelist Enforced!')),
+                      const SnackBar(
+                          content: Text(
+                              'Deen Mode Activated: Full Web Filter & Strict Whitelist Enforced!')),
                     );
                   },
                 ),
                 _buildActionCard(
                   context,
                   title: 'Quick 15-Min Power Sprint',
-                  description: 'Short 15-minute boost for completing immediate single tasks.',
+                  description:
+                      'Short 15-minute boost for completing immediate single tasks.',
                   icon: Icons.flash_on,
                   color: Colors.amber.shade800,
                   buttonText: 'Start 15m Sprint',
-                  onTap: () => _startFocusTimer('15-Min Power Sprint', const Duration(minutes: 15)),
+                  onTap: () => _startFocusTimer(
+                      '15-Min Power Sprint', const Duration(minutes: 15)),
                 ),
               ],
             ),
@@ -559,11 +633,21 @@ class _DashboardTabState extends State<DashboardTab> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: TextStyle(fontSize: 13, color: Colors.grey.shade600, fontWeight: FontWeight.bold)),
+                    Text(title,
+                        style: TextStyle(
+                            fontSize: 13,
+                            color: Colors.grey.shade600,
+                            fontWeight: FontWeight.bold)),
                     const SizedBox(height: 2),
-                    Text(value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: color)),
+                    Text(value,
+                        style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                            color: color)),
                     const SizedBox(height: 2),
-                    Text(subtitle, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+                    Text(subtitle,
+                        style:
+                            const TextStyle(fontSize: 11, color: Colors.grey)),
                   ],
                 ),
               ),
@@ -607,9 +691,13 @@ class _DashboardTabState extends State<DashboardTab> {
                     child: Icon(icon, size: 28, color: color),
                   ),
                   const SizedBox(height: 14),
-                  Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  Text(title,
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 6),
-                  Text(description, style: const TextStyle(color: Colors.grey, fontSize: 12, height: 1.3)),
+                  Text(description,
+                      style: const TextStyle(
+                          color: Colors.grey, fontSize: 12, height: 1.3)),
                 ],
               ),
               const SizedBox(height: 16),
@@ -620,10 +708,13 @@ class _DashboardTabState extends State<DashboardTab> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: color,
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10)),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
-                  child: Text(buttonText, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                  child: Text(buttonText,
+                      style: const TextStyle(
+                          fontWeight: FontWeight.bold, fontSize: 12)),
                 ),
               ),
             ],

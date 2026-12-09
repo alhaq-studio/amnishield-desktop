@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:math';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../services/config_syncer.dart';
 
 class BlockOverlayDialog extends StatefulWidget {
@@ -31,7 +31,8 @@ class BlockOverlayDialog extends StatefulWidget {
         context: context,
         barrierDismissible: false,
         barrierColor: Colors.black.withValues(alpha: 0.85),
-        builder: (context) => BlockOverlayDialog(blockedItemName: blockedItemName),
+        builder: (context) =>
+            BlockOverlayDialog(blockedItemName: blockedItemName),
       );
     } finally {
       _isOverlayShowing = false;
@@ -42,7 +43,8 @@ class BlockOverlayDialog extends StatefulWidget {
   State<BlockOverlayDialog> createState() => _BlockOverlayDialogState();
 }
 
-class _BlockOverlayDialogState extends State<BlockOverlayDialog> with SingleTickerProviderStateMixin {
+class _BlockOverlayDialogState extends State<BlockOverlayDialog>
+    with SingleTickerProviderStateMixin {
   late AnimationController _pulseController;
   late Animation<double> _scaleAnimation;
   final TextEditingController _passcodeController = TextEditingController();
@@ -268,11 +270,13 @@ class _BlockOverlayDialogState extends State<BlockOverlayDialog> with SingleTick
                     widget.onDismiss?.call();
                   },
                   icon: const Icon(Icons.psychology_outlined),
-                  label: const Text('RETURN TO FOCUS', style: TextStyle(fontWeight: FontWeight.bold)),
+                  label: const Text('RETURN TO FOCUS',
+                      style: TextStyle(fontWeight: FontWeight.bold)),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: theme.colorScheme.primary,
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
                   ),
                 ),
               ),
