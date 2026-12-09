@@ -107,9 +107,15 @@ class ConfigSyncer {
     // Write to platform config path atomically
     try {
       File? file;
-      if (Platform.isWindows) {
-        final targetPath = windowsConfigPathOverride ?? _windowsConfigPath;
-        final targetFile = File(targetPath);
+      final overridePath = windowsConfigPathOverride;
+      if (overridePath != null) {
+        final targetFile = File(overridePath);
+        if (!await targetFile.parent.exists()) {
+          await targetFile.parent.create(recursive: true);
+        }
+        file = targetFile;
+      } else if (Platform.isWindows) {
+        final targetFile = File(_windowsConfigPath);
         if (!await targetFile.parent.exists()) {
           await targetFile.parent.create(recursive: true);
         }
