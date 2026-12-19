@@ -10,6 +10,7 @@ class ProcessBlockerService {
   static DateTime? _lastNotificationTime;
 
   static Set<String> _customWhitelist = <String>{};
+  static String? _cachedLinuxUid;
   static final ValueNotifier<String?> lastBlockedNotifier = ValueNotifier<String?>(null);
 
   /// Starts or updates active process blocking loop.
@@ -80,12 +81,15 @@ class ProcessBlockerService {
           }
         }
       } else if (Platform.isLinux || Platform.isMacOS) {
-        // 1. Snapshot active non-kernel processes on macOS / Linux
-        final args = Platform.isLinux
-            ? ['-u', (await Process.run('id', ['-u'])).stdout.toString().trim(), '-o', 'ppid=,comm=']
+        // 1. Snapshot active non-kernel processes on macOS / Linux (cache UID once on Linux)
+        if (Platform.isLinux && _cachedLinuxUid == null) {
+          final uidRes = await Process.run('id', ['-u']);
+          _cachedLinuxUid = uidRes.stdout.toString().trim();
+        }
+        final args = (Platform.isLinux && (_cachedLinuxUid?.isNotEmpty ?? false))
+            ? ['-u', _cachedLinuxUid!, '-o', 'ppid=,comm=']
             : ['-eo', 'ppid=,comm='];
-        final finalArgs = (args[0] == '-u' && args[1].isEmpty) ? ['-eo', 'ppid=,comm='] : args;
-        final res = await Process.run('ps', finalArgs);
+        final res = await Process.run('ps', args);
         if (res.exitCode == 0) {
           final outputLines = res.stdout.toString().split('\n');
           for (final line in outputLines) {
@@ -130,10 +134,14 @@ class ProcessBlockerService {
             final killRes = await Process.run('taskkill', ['/F', '/IM', targetExe]);
             killed = killRes.exitCode == 0;
           } else if (Platform.isLinux || Platform.isMacOS) {
-            final pkillRes = await Process.run('pkill', ['-9', '-x', cleanName]);
-            killed = pkillRes.exitCode == 0;
+            final termRes = await Process.run('pkill', ['-TERM', '-x', cleanName]);
+            killed = termRes.exitCode == 0;
             if (!killed) {
-              final killRes = await Process.run('killall', ['-9', cleanName]);
+              final killRes = await Process.run('pkill', ['-9', '-x', cleanName]);
+              killed = killRes.exitCode == 0;
+            }
+            if (!killed) {
+              final killRes = await Process.run('killall', ['-TERM', cleanName]);
               killed = killRes.exitCode == 0;
             }
           }

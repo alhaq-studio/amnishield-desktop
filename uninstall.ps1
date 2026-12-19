@@ -45,11 +45,18 @@ if (Test-Path $hostsPath) {
             $inBlock = $false
             continue
         }
-        if (-not $inBlock) {
-            $cleanLines += $line
+        if ($inBlock) {
+            # Guard against a missing End marker: only strip AmnShield-looking lines inside an unclosed block
+            $trimmed = $line.Trim()
+            if ([string]::IsNullOrEmpty($trimmed) -or $trimmed.StartsWith("127.0.0.1 ") -or $trimmed.StartsWith("::1 ") -or $trimmed.StartsWith("0.0.0.0 ")) {
+                continue
+            }
+            $inBlock = $false
         }
+        $cleanLines += $line
     }
     [IO.File]::WriteAllLines($hostsPath, $cleanLines)
+    ipconfig /flushdns | Out-Null
     Write-Host "Hosts file restored." -ForegroundColor Green
 }
 

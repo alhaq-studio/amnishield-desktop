@@ -40,6 +40,7 @@ namespace AmnShield
         private List<string> _bannedDomains = new List<string>();
         private List<string> _customDomains = new List<string>();
         private bool _focusModeActive = false;
+        private bool _webFilterEnabled = true;
         private bool _adultPackActive = true;
         private bool _socialPackActive = false;
         private bool _extensionEnforced = false;
@@ -190,9 +191,11 @@ namespace AmnShield
                 bool isLocalOrExtension = string.IsNullOrEmpty(origin) ||
                     origin.StartsWith("chrome-extension://", StringComparison.OrdinalIgnoreCase) ||
                     origin.StartsWith("moz-extension://", StringComparison.OrdinalIgnoreCase) ||
-                    origin.StartsWith("http://localhost", StringComparison.OrdinalIgnoreCase) ||
-                    origin.StartsWith("http://127.0.0.1", StringComparison.OrdinalIgnoreCase) ||
-                    origin.StartsWith("https://app.amnishield.com", StringComparison.OrdinalIgnoreCase);
+                    string.Equals(origin, "http://localhost", StringComparison.OrdinalIgnoreCase) ||
+                    origin.StartsWith("http://localhost:", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(origin, "http://127.0.0.1", StringComparison.OrdinalIgnoreCase) ||
+                    origin.StartsWith("http://127.0.0.1:", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(origin, "https://app.amnishield.com", StringComparison.OrdinalIgnoreCase);
 
                 if (!isLocalOrExtension)
                 {
@@ -304,6 +307,7 @@ namespace AmnShield
                             { "banned_domains", _bannedDomains },
                             { "custom_domains", _customDomains },
                             { "focus_mode_active", _focusModeActive },
+                            { "web_filter_enabled", _webFilterEnabled },
                             { "adult_pack_active", _adultPackActive },
                             { "social_pack_active", _socialPackActive }
                         };
@@ -313,7 +317,7 @@ namespace AmnShield
                         File.Move(tmpPath, ConfigPath);
                         _lastConfigWriteUtc = File.GetLastWriteTimeUtc(ConfigPath);
 
-                        UpdateHostsFile(_focusModeActive ? _bannedDomains : new List<string>());
+                        UpdateHostsFile((_focusModeActive && _webFilterEnabled) ? _bannedDomains : new List<string>());
                     }
 
                     string okJson = ser.Serialize(new Dictionary<string, object>
@@ -690,6 +694,7 @@ namespace AmnShield
                         _bannedDomains = parsed.ContainsKey("banned_domains") ? ExtractStringList(parsed["banned_domains"]) : new List<string>();
                         _customDomains = parsed.ContainsKey("custom_domains") ? ExtractStringList(parsed["custom_domains"]) : new List<string>();
                         _focusModeActive = parsed.ContainsKey("focus_mode_active") && parsed["focus_mode_active"] is bool && (bool)parsed["focus_mode_active"];
+                        _webFilterEnabled = parsed.ContainsKey("web_filter_enabled") && parsed["web_filter_enabled"] is bool ? (bool)parsed["web_filter_enabled"] : true;
                         _adultPackActive = parsed.ContainsKey("adult_pack_active") && parsed["adult_pack_active"] is bool ? (bool)parsed["adult_pack_active"] : true;
                         _socialPackActive = parsed.ContainsKey("social_pack_active") && parsed["social_pack_active"] is bool && (bool)parsed["social_pack_active"];
                     }
@@ -699,12 +704,13 @@ namespace AmnShield
                         _bannedDomains = ParseJsonArray(json, "banned_domains");
                         _customDomains = ParseJsonArray(json, "custom_domains");
                         _focusModeActive = ParseJsonBool(json, "focus_mode_active");
+                        _webFilterEnabled = json.IndexOf("web_filter_enabled", StringComparison.OrdinalIgnoreCase) >= 0 ? ParseJsonBool(json, "web_filter_enabled") : true;
                         _adultPackActive = json.IndexOf("adult_pack_active", StringComparison.OrdinalIgnoreCase) >= 0 ? ParseJsonBool(json, "adult_pack_active") : true;
                         _socialPackActive = ParseJsonBool(json, "social_pack_active");
                     }
 
-                    // Apply domain redirects (only if master shield is active)
-                    UpdateHostsFile(_focusModeActive ? _bannedDomains : new List<string>());
+                    // Apply domain redirects (only if master shield AND web filter are active)
+                    UpdateHostsFile((_focusModeActive && _webFilterEnabled) ? _bannedDomains : new List<string>());
                 }
                 catch (Exception ex)
                 {

@@ -141,3 +141,6 @@ guardian-service/*.exe
 # Release packaging output directories
 artifacts/
 release_files/
+
+# Rust build artifacts
+guardian-rs/target/

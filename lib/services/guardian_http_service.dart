@@ -49,9 +49,11 @@ class GuardianHttpService {
     final lower = origin.toLowerCase();
     return lower.startsWith('chrome-extension://') ||
         lower.startsWith('moz-extension://') ||
-        lower.startsWith('http://localhost') ||
-        lower.startsWith('http://127.0.0.1') ||
-        lower.startsWith('https://app.amnishield.com');
+        lower == 'http://localhost' ||
+        lower.startsWith('http://localhost:') ||
+        lower == 'http://127.0.0.1' ||
+        lower.startsWith('http://127.0.0.1:') ||
+        lower == 'https://app.amnishield.com';
   }
 
   static Future<void> _handleRequest(HttpRequest request) async {

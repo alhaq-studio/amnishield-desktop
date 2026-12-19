@@ -60,6 +60,19 @@ if [[ "${SKIP_BUILD}" == false ]]; then
   flutter build linux --release
 fi
 
+GUARDIAN_BIN="guardian-rs/target/release/amnishield-guardian"
+if [[ -f "guardian-rs/Cargo.toml" ]]; then
+  if [[ "${SKIP_BUILD}" == false ]] || [[ ! -f "${GUARDIAN_BIN}" ]]; then
+    if command -v cargo >/dev/null 2>&1; then
+      echo "[INFO] Building Rust Guardian daemon (amnishield-guardian)..."
+      cargo test --manifest-path guardian-rs/Cargo.toml
+      cargo build --release --manifest-path guardian-rs/Cargo.toml
+    else
+      echo "[WARNING] cargo not found; skipping amnishield-guardian build." >&2
+    fi
+  fi
+fi
+
 BUNDLE_DIR="build/linux/x64/release/bundle"
 if [[ ! -f "${BUNDLE_DIR}/amnshield_flutter" ]]; then
   echo "[ERROR] Missing release binary at ${BUNDLE_DIR}/amnshield_flutter." >&2
@@ -80,9 +93,33 @@ mkdir -p \
   "${STAGE_DIR}/DEBIAN" \
   "${STAGE_DIR}/opt/amnishield" \
   "${STAGE_DIR}/usr/bin" \
+  "${STAGE_DIR}/usr/libexec" \
+  "${STAGE_DIR}/lib/systemd/system" \
+  "${STAGE_DIR}/etc/amnishield" \
   "${STAGE_DIR}/usr/share/applications" \
   "${STAGE_DIR}/usr/share/icons/hicolor/256x256/apps" \
   "${STAGE_DIR}/usr/share/pixmaps"
+
+if [[ -f "${GUARDIAN_BIN}" ]]; then
+  install -m 0755 "${GUARDIAN_BIN}" "${STAGE_DIR}/usr/libexec/amnishield-guardian"
+fi
+
+cat > "${STAGE_DIR}/lib/systemd/system/amnishield-guardian.service" <<'EOF'
+[Unit]
+Description=AmniShield Guardian Daemon
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/libexec/amnishield-guardian
+ExecStopPost=/usr/libexec/amnishield-guardian --cleanup-hosts
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+EOF
+chmod 0644 "${STAGE_DIR}/lib/systemd/system/amnishield-guardian.service"
 
 cp -a "${BUNDLE_DIR}/." "${STAGE_DIR}/opt/amnishield/"
 chmod 0755 "${STAGE_DIR}/opt/amnishield/amnshield_flutter"
@@ -133,6 +170,11 @@ chmod 0644 "${STAGE_DIR}/DEBIAN/control"
 cat > "${STAGE_DIR}/DEBIAN/postinst" <<'EOF'
 #!/usr/bin/env bash
 set -e
+mkdir -p /etc/amnishield
+chmod 0755 /etc/amnishield
+if command -v systemctl >/dev/null 2>&1 && [[ -d /run/systemd/system ]]; then
+  systemctl daemon-reload >/dev/null 2>&1 || true
+fi
 if command -v gtk-update-icon-cache >/dev/null 2>&1; then
   gtk-update-icon-cache -f -t /usr/share/icons/hicolor >/dev/null 2>&1 || true
 fi
@@ -142,9 +184,46 @@ fi
 EOF
 chmod 0755 "${STAGE_DIR}/DEBIAN/postinst"
 
+cat > "${STAGE_DIR}/DEBIAN/prerm" <<'EOF'
+#!/usr/bin/env bash
+set -e
+case "${1:-}" in
+  remove|deconfigure)
+    if command -v systemctl >/dev/null 2>&1 && [[ -d /run/systemd/system ]]; then
+      systemctl stop amnishield-guardian.service >/dev/null 2>&1 || true
+      systemctl disable amnishield-guardian.service >/dev/null 2>&1 || true
+    fi
+    if [[ -x /usr/libexec/amnishield-guardian ]]; then
+      /usr/libexec/amnishield-guardian --cleanup-all >/dev/null 2>&1 || true
+    fi
+    ;;
+esac
+EOF
+chmod 0755 "${STAGE_DIR}/DEBIAN/prerm"
+
 cat > "${STAGE_DIR}/DEBIAN/postrm" <<'EOF'
 #!/usr/bin/env bash
 set -e
+# Safety fallback: strip any remaining AmnShield blocklist markers from /etc/hosts
+if [[ "${1:-}" == "remove" || "${1:-}" == "purge" ]]; then
+  if [[ -f /etc/hosts ]] && grep -q "# AmnShield Blocklist Start" /etc/hosts; then
+    awk '
+      /# AmnShield Blocklist Start/ { inblock=1; next }
+      /# AmnShield Blocklist End/   { inblock=0; next }
+      inblock {
+        if ($0 ~ /^[[:space:]]*$/ || $0 ~ /^[[:space:]]*(127\.0\.0\.1|::1|0\.0\.0\.0)[[:space:]]+/) next
+        inblock=0
+      }
+      { print }
+    ' /etc/hosts > /etc/hosts.amnishield.tmp && mv /etc/hosts.amnishield.tmp /etc/hosts || rm -f /etc/hosts.amnishield.tmp
+  fi
+  if command -v systemctl >/dev/null 2>&1 && [[ -d /run/systemd/system ]]; then
+    systemctl daemon-reload >/dev/null 2>&1 || true
+  fi
+fi
+if [[ "${1:-}" == "purge" ]]; then
+  rm -rf /etc/amnishield
+fi
 if command -v gtk-update-icon-cache >/dev/null 2>&1; then
   gtk-update-icon-cache -f -t /usr/share/icons/hicolor >/dev/null 2>&1 || true
 fi
@@ -166,6 +245,8 @@ CONTENTS="$(dpkg-deb --contents "${DEB_PATH}")"
 for required in \
   "./opt/amnishield/amnshield_flutter" \
   "./usr/bin/amnishield" \
+  "./usr/libexec/amnishield-guardian" \
+  "./lib/systemd/system/amnishield-guardian.service" \
   "./usr/share/applications/com.alhaq.amnishield.desktop" \
   "./usr/share/icons/hicolor/256x256/apps/amnishield.png"; do
   if ! grep -qF "${required}" <<< "${CONTENTS}"; then

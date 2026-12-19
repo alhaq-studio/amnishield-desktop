@@ -141,8 +141,8 @@ class ConfigSyncer {
       // Output as clean formatted JSON using atomic temp-file swap so GuardianService never reads partial JSON
       final jsonString = const JsonEncoder.withIndent('  ').convert(configMap);
       final tmpFile = File('${file.path}.tmp');
-      await tmpFile.writeAsString(jsonString);
-      if (await file.exists()) {
+      await tmpFile.writeAsString(jsonString, flush: true);
+      if (Platform.isWindows && await file.exists()) {
         await file.delete();
       }
       await tmpFile.rename(file.path);
