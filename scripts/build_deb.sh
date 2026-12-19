@@ -170,8 +170,15 @@ chmod 0644 "${STAGE_DIR}/DEBIAN/control"
 cat > "${STAGE_DIR}/DEBIAN/postinst" <<'EOF'
 #!/usr/bin/env bash
 set -e
+# Shared config dir: the desktop app (unprivileged, group "users") writes config.json,
+# the root guardian daemon reads it and applies it to /etc/hosts.
 mkdir -p /etc/amnishield
-chmod 0755 /etc/amnishield
+if getent group users >/dev/null 2>&1; then
+  chgrp users /etc/amnishield
+  chmod 2775 /etc/amnishield
+else
+  chmod 0755 /etc/amnishield
+fi
 if command -v systemctl >/dev/null 2>&1 && [[ -d /run/systemd/system ]]; then
   systemctl daemon-reload >/dev/null 2>&1 || true
 fi

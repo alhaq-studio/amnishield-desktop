@@ -10,6 +10,13 @@ import 'system_apps_filter.dart';
 class ConfigSyncer {
   static const String _windowsConfigPath = r'C:\ProgramData\AmnShield\config.json';
 
+  /// Shared config directory read by the privileged Linux guardian daemon
+  /// (amnishield-guardian). Created by the .deb package; absent for portable installs.
+  static const String _linuxSharedConfigDir = '/etc/amnishield';
+
+  @visibleForTesting
+  static String? linuxSharedConfigDirOverride;
+
   @visibleForTesting
   static String? windowsConfigPathOverride;
 
@@ -121,11 +128,18 @@ class ConfigSyncer {
         }
         file = targetFile;
       } else {
-        final appDir = await getApplicationSupportDirectory();
-        if (!await appDir.exists()) {
-          await appDir.create(recursive: true);
+        final sharedDir = Directory(linuxSharedConfigDirOverride ?? _linuxSharedConfigDir);
+        if (Platform.isLinux && await sharedDir.exists()) {
+          // Packaged install: write where the guardian daemon reads its config.
+          file = File('${sharedDir.path}/config.json');
+        } else {
+          // Portable / macOS install: no daemon, keep config in the app data directory.
+          final appDir = await getApplicationSupportDirectory();
+          if (!await appDir.exists()) {
+            await appDir.create(recursive: true);
+          }
+          file = File('${appDir.path}/config.json');
         }
-        file = File('${appDir.path}/config.json');
       }
 
       final configMap = {

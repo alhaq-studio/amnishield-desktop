@@ -25,6 +25,31 @@ void main() {
       }
     });
 
+    test('Linux packaged install writes daemon config to the shared directory', () async {
+      if (!Platform.isLinux) return;
+      final sharedDir = await Directory.systemTemp.createTemp('amnishield_shared_cfg_');
+      ConfigSyncer.windowsConfigPathOverride = null;
+      ConfigSyncer.linuxSharedConfigDirOverride = sharedDir.path;
+      try {
+        await ConfigSyncer.syncConfig(
+          blockedDomains: ['example.com'],
+          focusModeActive: true,
+          adultPackActive: false,
+        );
+        final written = File('${sharedDir.path}/config.json');
+        expect(await written.exists(), isTrue);
+        final decoded = jsonDecode(await written.readAsString()) as Map<String, dynamic>;
+        expect(decoded['focus_mode_active'], isTrue);
+        expect(decoded['web_filter_enabled'], isTrue);
+        expect(decoded['banned_domains'], contains('example.com'));
+        expect(await Directory(sharedDir.path).list().length, equals(1),
+            reason: 'temp file must be renamed away');
+      } finally {
+        ConfigSyncer.linuxSharedConfigDirOverride = null;
+        await sharedDir.delete(recursive: true);
+      }
+    });
+
     test('loadLocalConfig returns default settings', () async {
       final config = await ConfigSyncer.loadLocalConfig();
 
