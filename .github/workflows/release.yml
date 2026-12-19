@@ -203,6 +203,9 @@ jobs:
           cargo test --manifest-path guardian-rs/Cargo.toml
           cargo build --release --manifest-path guardian-rs/Cargo.toml
 
+      - name: Run App-to-Daemon End-to-End Tests
+        run: bash scripts/e2e_linux_guardian.sh
+
       - name: Build Linux Release
         run: flutter build linux --release
 
