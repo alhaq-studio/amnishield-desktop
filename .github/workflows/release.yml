@@ -195,6 +195,14 @@ jobs:
       - name: Run Tests
         run: flutter test
 
+      - name: Set up Rust Toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Test and Build Rust Guardian Daemon
+        run: |
+          cargo test --manifest-path guardian-rs/Cargo.toml
+          cargo build --release --manifest-path guardian-rs/Cargo.toml
+
       - name: Build Linux Release
         run: flutter build linux --release
 
