@@ -9,7 +9,7 @@ assignees: ''
 ** Please check before submitting:**
 - [ ] I've searched existing issues and this is not a duplicate
 - [ ] I'm using the latest version (v0.1.0)
-- [ ] I've read the [FAQ](https://github.com/alhaqdigital/AmniShield-releases/blob/main/docs/FAQ.md)
+- [ ] I've read the [FAQ](https://github.com/alhaq-studio/amnishield-desktop/blob/main/docs/FAQ.md)
 
 ---
 
