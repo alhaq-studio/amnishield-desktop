@@ -391,7 +391,7 @@ git tag -l
 git describe --tags
 
 # View current release on GitHub
-# https://github.com/alhaq-studio/AmniShield_flutter/releases
+# https://github.com/alhaq-studio/amnishield-desktop/releases
 ```
 
 ---
