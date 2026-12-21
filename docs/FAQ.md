@@ -248,7 +248,7 @@ The installer is **not yet code signed** (requires expensive certificate ~$200-5
 ## Support & Community
 
 ### I found a bug. How do I report it?
-**GitHub Issues:** https://github.com/alhaqdigital/AmniShield-releases/issues
+**GitHub Issues:** https://github.com/alhaq-studio/amnishield-desktop/issues
 
 **Include:**
 - AmniShield version (v0.1.0)
@@ -259,7 +259,7 @@ The installer is **not yet code signed** (requires expensive certificate ~$200-5
 
 ### Can I request a feature?
 **Yes!** Feature requests welcome:
-- **GitHub Discussions:** https://github.com/alhaqdigital/AmniShield-releases/discussions
+- **GitHub Discussions:** https://github.com/alhaq-studio/amnishield-desktop/discussions
 - **Email:** feedback@alhaqdigital.com
 
 **We prioritize based on:**
@@ -500,4 +500,4 @@ The installer is **not yet code signed** (requires expensive certificate ~$200-5
 
 **Have a question not answered here?**  
  Email: support@alhaqdigital.com  
- GitHub Discussions: https://github.com/alhaqdigital/AmniShield-releases/discussions
+ GitHub Discussions: https://github.com/alhaq-studio/amnishield-desktop/discussions
