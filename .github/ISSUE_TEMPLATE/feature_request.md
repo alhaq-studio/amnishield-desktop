@@ -8,7 +8,7 @@ assignees: ''
 
 ** Please check before submitting:**
 - [ ] I've searched existing issues and this hasn't been requested
-- [ ] I've read the [Roadmap](https://github.com/alhaqdigital/AmniShield-releases/blob/main/docs/ROADMAP.md)
+- [ ] I've read the [Roadmap](https://github.com/alhaq-studio/amnishield-desktop/blob/main/docs/ROADMAP.md)
 - [ ] This feature aligns with AmniShield's Islamic purpose
 
 ---
