@@ -183,7 +183,7 @@ SHA256 checksums available in SHA256SUMS.txt
 
 ## ⚠️ Known Issues
 
-None currently known. Please report issues at: https://github.com/Afrasyaab-GH/deenshield_flutter/issues
+None currently known. Please report issues at: https://github.com/alhaq-studio/amnishield-desktop/issues
 
 ---
 
@@ -256,7 +256,7 @@ Features:
 - Zero data collection - complete privacy
 - Free for personal use
 
-Download: https://github.com/Afrasyaab-GH/deenshield_flutter/releases/tag/$VersionTag
+Download: https://github.com/alhaq-studio/amnishield-desktop/releases/tag/$VersionTag
 
 BismAllah - In the Name of Allah 🕌
 "@
@@ -279,10 +279,10 @@ Write-Host "   Tag: $VersionTag" -ForegroundColor White
 
 Write-Host "`n🎉 GitHub Actions Workflow:" -ForegroundColor Cyan
 Write-Host "   Status: Triggered automatically" -ForegroundColor White
-Write-Host "   Monitor: https://github.com/Afrasyaab-GH/deenshield_flutter/actions" -ForegroundColor White
+Write-Host "   Monitor: https://github.com/alhaq-studio/amnishield-desktop/actions" -ForegroundColor White
 
 Write-Host "`n📦 Release Page:" -ForegroundColor Cyan
-Write-Host "   URL: https://github.com/Afrasyaab-GH/deenshield_flutter/releases/tag/$VersionTag" -ForegroundColor White
+Write-Host "   URL: https://github.com/alhaq-studio/amnishield-desktop/releases/tag/$VersionTag" -ForegroundColor White
 Write-Host "   Wait: 1-2 minutes for workflow to complete" -ForegroundColor Yellow
 
 Write-Host "`n📋 Release Files:" -ForegroundColor Cyan
