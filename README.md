@@ -59,3 +59,5 @@ flutter build linux --release
 - **AmniShield Android**: Kotlin / Jetpack Compose Android app
 - **AmniShield Extension**: WXT / React Manifest V3 browser extension
 - **Website & Console**: [amnishield.com](https://amnishield.com) | [app.amnishield.com](https://app.amnishield.com)
+
+Built by Al-Haq Studio, the builder wing of Al-Haq, as part of the Amni family. Al-Haq Initiative is the mission behind the work. Website: https://alhaq.uk Product website: https://amnishield.com
