@@ -17,7 +17,7 @@
 1. **Download the Installer**
    - Download `AmniShield-Setup-v0.1.0.exe` from:
      - GitHub Releases: https://github.com/alhaq-studio/amnishield-desktop/releases/tag/v0.1.0
-     - Official Website: www.alhaqdigital.com/downloads
+     - Official Website: https://amnishield.com
 
 2. **Run the Installer**
    - Double-click `AmniShield-Setup-v0.1.0.exe`
