@@ -41,9 +41,15 @@ class LicenseService {
   static const String _keyLicenseKey = 'amnshield_license_key';
   static const String _keyIsPremiumOverride = 'amnshield_premium_override';
 
-  /// NIST P-256 Public Key (X.509 Base64) matching Android LicenseValidator
-  static const String publicKeyBase64 =
-      'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE7EFR1qxpfZTMeR52M1+04+tPb6ItmVmhPbRCIJYje3jtglTdBbcct+/xvc1D1NZtXuvSb4Egtdqm/EJ6H67fEA==';
+  /// NIST P-256 Public Key keyring (X.509 Base64) matching Android LicenseValidator
+  static const Map<int, String> keyring = {
+    1: 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE7EFR1qxpfZTMeR52M1+04+tPb6ItmVmhPbRCIJYje3jtglTdBbcct+/xvc1D1NZtXuvSb4Egtdqm/EJ6H67fEA==',
+    // Rotated 2026-12-21; keep v1 temporarily for active stripe_checkout licenses
+    2: 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAElz7nLTwvvZi8YWIQU76MtNSxNCmZkHs4zJIAj6DVHpDWfsOKMzI5HCjqaf/2UCRkSgr1GY6zmXfA/Hu2PIuHkA==',
+  };
+
+  /// Latest active NIST P-256 public key (kept for backward compatibility)
+  static String get publicKeyBase64 => keyring[2]!;
 
   /// Check if the desktop app currently has active Premium status
   static Future<bool> isPremium() async {
@@ -108,8 +114,14 @@ class LicenseService {
         return null;
       }
 
+      final pubKey = keyring[payload.version];
+      if (pubKey == null) {
+        debugPrint('[LicenseService] Unsupported license key version: ${payload.version}');
+        return null;
+      }
+
       // Perform NIST P-256 ECDSA SHA-256 signature verification
-      if (_verifyEcdsaSignature(payloadBase64, signatureBase64, publicKeyBase64)) {
+      if (_verifyEcdsaSignature(payloadBase64, signatureBase64, pubKey)) {
         return payload;
       } else {
         debugPrint('[LicenseService] Invalid ECDSA signature.');
